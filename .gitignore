@@ -1,0 +1,9 @@
+# Local / OS
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Optional local recordings (not shipped unless rights are clear)
+audio/
+screenshots/

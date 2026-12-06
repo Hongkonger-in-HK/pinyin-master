@@ -1,0 +1,4306 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拼音大師 Pinyin Master — 粵普雙語拼音與筆順學習工具</title>
+  <style>
+    /* =========================================================================
+       PINYIN MASTER DESIGN TOKENS & BASE STYLES (100% SELF-CONTAINED CSS)
+       ========================================================================= */
+    :root {
+      --bg-paper: #FBF9F4;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F4F0E6;
+      --primary: #1B5E52;
+      --primary-dark: #13463D;
+      --primary-light: #E8F3F0;
+      --gold: #B8860B;
+      --gold-light: #FCF6E3;
+      --ink: #1E293B;
+      --ink-muted: #526071;
+      --ink-faint: #8A96A3;
+      --border: #E2DDD0;
+      --border-strong: #CFC7B4;
+
+      --blue: #1D4ED8;
+      --blue-bg: #EFF6FF;
+      --blue-border: #93C5FD;
+      --orange: #C2410C;
+      --orange-bg: #FFF7ED;
+      --orange-border: #FDBA74;
+      --green: #15803D;
+      --green-bg: #F0FDF4;
+      --green-border: #86EFAC;
+      --vermilion: #B91C1C;
+      --vermilion-bg: #FEF2F2;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(27, 94, 82, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 14px rgba(27, 94, 82, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", "STSong", Georgia, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(rgba(27, 94, 82, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ================= HEADER ================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-seal {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(27, 94, 82, 0.22);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-light);
+      border: 1px solid rgba(184, 134, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--primary);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .lang-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ================= MAIN LAYOUT ================= */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .main-container {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        padding: 24px 20px 40px;
+      }
+      .right-col {
+        position: sticky;
+        top: 86px;
+      }
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    /* ================= CARDS ================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header-bar {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-header-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unicode-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      opacity: 0.88;
+    }
+
+    /* ================= INPUT TABS ================= */
+    .tabs-bar {
+      display: flex;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= TEXT INPUT PANEL ================= */
+    .input-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .helper-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .main-textarea {
+      width: 100%;
+      min-height: 96px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #FDFCF9;
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.65;
+      resize: vertical;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .main-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 94, 82, 0.15);
+      background: #FFFFFF;
+    }
+
+    .toolbar-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline-primary {
+      background: #FFFFFF;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-gold {
+      background: var(--gold-light);
+      border-color: rgba(184, 134, 11, 0.45);
+      color: #8A6406;
+    }
+
+    .btn-gold:hover {
+      background: #F6E9C3;
+    }
+
+    .btn-danger-soft {
+      color: var(--vermilion);
+      border-color: #FECACA;
+      background: #FFFFFF;
+    }
+
+    .btn-danger-soft:hover {
+      background: var(--vermilion-bg);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    /* ================= ANNOTATED READER ================= */
+    .reader-controls {
+      padding: 12px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reader-tts-bar {
+      padding: 10px 18px;
+      background: #FCFBF8;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+    }
+
+    .reader-body {
+      padding: 18px;
+      min-height: 210px;
+    }
+
+    .reader-hint {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .annotated-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      row-gap: 12px;
+      column-gap: 3px;
+    }
+
+    .line-break {
+      flex-basis: 100%;
+      height: 4px;
+    }
+
+    .char-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      padding: 5px 5px 4px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: all 0.14s ease;
+      line-height: 1.15;
+    }
+
+    .char-btn:hover {
+      background: var(--primary-light);
+      border-color: rgba(27, 94, 82, 0.28);
+    }
+
+    .char-btn.selected {
+      background: var(--gold-light);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.22);
+    }
+
+    ruby {
+      ruby-position: over;
+      display: inline-flex;
+      flex-direction: column-reverse;
+      align-items: center;
+    }
+
+    rt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 600;
+      margin-bottom: 3px;
+      letter-spacing: 0.01em;
+    }
+
+    .rt-py {
+      color: var(--primary);
+    }
+
+    .rt-jp {
+      color: var(--orange);
+    }
+
+    .hanzi-glyph {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.05;
+    }
+
+    .punct-glyph {
+      font-family: var(--font-serif);
+      color: var(--ink-muted);
+      padding: 0 2px 5px;
+      align-self: flex-end;
+      line-height: 1.1;
+    }
+
+    /* Size presets */
+    .size-sm .hanzi-glyph, .size-sm .punct-glyph { font-size: 22px; }
+    .size-sm rt { font-size: 10px; }
+    .size-md .hanzi-glyph, .size-md .punct-glyph { font-size: 28px; }
+    .size-md rt { font-size: 11.5px; }
+    .size-lg .hanzi-glyph, .size-lg .punct-glyph { font-size: 36px; }
+    .size-lg rt { font-size: 13px; }
+
+    /* Tone colors */
+    .tone-1 { color: #B91C1C !important; }
+    .tone-2 { color: #D97706 !important; }
+    .tone-3 { color: #15803D !important; }
+    .tone-4 { color: #1D4ED8 !important; }
+    .tone-5 { color: #64748B !important; }
+    .tone-6 { color: #7C3AED !important; }
+
+    /* ================= RIGHT PANEL: INSPECTOR ================= */
+    .inspector-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .stroke-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stroke-script-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .stroke-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .stroke-tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .mizi-grid {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      border-radius: var(--radius-md);
+      background-color: #FFFDF8;
+      border: 2px solid var(--vermilion);
+      box-shadow: inset 0 2px 6px rgba(185, 28, 28, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-image:
+        linear-gradient(to right, transparent 49.5%, rgba(185, 28, 28, 0.22) 49.5%, rgba(185, 28, 28, 0.22) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(185, 28, 28, 0.22) 49.5%, rgba(185, 28, 28, 0.22) 50.5%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.4%, rgba(185, 28, 28, 0.13) 49.4%, rgba(185, 28, 28, 0.13) 50.6%, transparent 50.6%),
+        linear-gradient(-45deg, transparent 49.4%, rgba(185, 28, 28, 0.13) 49.4%, rgba(185, 28, 28, 0.13) 50.6%, transparent 50.6%);
+    }
+
+    .stroke-fallback-glyph {
+      font-family: var(--font-serif);
+      font-size: 86px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .stroke-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      width: 146px;
+    }
+
+    .stroke-action-btn {
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .stroke-action-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .stroke-action-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .stroke-action-btn.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .stroke-quiz-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      min-height: 16px;
+      max-width: 150px;
+    }
+
+    .audio-source-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid rgba(27, 94, 82, 0.25);
+    }
+
+    .meta-col {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .meta-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    .meta-box-wide {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+
+    .meta-lbl {
+      font-size: 11px;
+      color: var(--ink-faint);
+      display: block;
+    }
+
+    .meta-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .meta-val-serif {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      color: var(--primary);
+    }
+
+    /* Dual Pinyin Read Cards */
+    .pron-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pron-card {
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pron-card-py {
+      background: var(--primary-light);
+      border: 1px solid rgba(27, 94, 82, 0.28);
+    }
+
+    .pron-card-jp {
+      background: var(--orange-bg);
+      border: 1px solid var(--orange-border);
+    }
+
+    .pron-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .pron-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .pron-card-py .pron-val { color: var(--primary); }
+    .pron-card-jp .pron-val { color: var(--orange); }
+
+    .speak-btn {
+      border: 1px solid currentColor;
+      background: #FFFFFF;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .pron-card-py .speak-btn { color: var(--primary); }
+    .pron-card-py .speak-btn:hover { background: var(--primary); color: #FFFFFF; }
+    .pron-card-jp .speak-btn { color: var(--orange); }
+    .pron-card-jp .speak-btn:hover { background: var(--orange); color: #FFFFFF; }
+
+    /* ================= MANDARIN PHONICS BLENDING PANEL ================= */
+    .phonics-panel {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #FAF7F0;
+      border: 1px solid rgba(184, 134, 11, 0.35);
+    }
+
+    .phonics-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .phonics-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .phonics-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-card {
+      border-radius: 11px;
+      padding: 10px 6px;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      text-align: center;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 76px;
+    }
+
+    .step-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-faint);
+      margin-bottom: 4px;
+    }
+
+    .step-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .step-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .step-initial { border-color: #BFDBFE; }
+    .step-initial .step-num { color: var(--blue); }
+    .step-initial.active {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+      transform: scale(1.03);
+    }
+    .step-initial.active .step-val { color: var(--blue); }
+
+    .step-final { border-color: #FED7AA; }
+    .step-final .step-num { color: var(--orange); }
+    .step-final.active {
+      border-color: var(--orange);
+      background: var(--orange-bg);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.18);
+      transform: scale(1.03);
+    }
+    .step-final.active .step-val { color: var(--orange); }
+
+    .step-char { border-color: #BBF7D0; }
+    .step-char .step-num { color: var(--green); }
+    .step-char.active {
+      border-color: var(--green);
+      background: var(--green-bg);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
+      transform: scale(1.03);
+    }
+    .step-char.active .step-val { color: var(--green); }
+
+    .rate-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .rate-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rate-slider {
+      width: 115px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .rate-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: var(--primary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 6px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .phonics-status {
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* ================= DICTIONARY SECTION ================= */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .section-heading {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dict-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dict-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .dict-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .tag-en { background: #E2E8F0; color: #334155; }
+    .tag-zh { background: var(--primary-light); color: var(--primary); }
+    .tag-yue { background: var(--orange-bg); color: var(--orange); }
+
+    .examples-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .example-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    .example-pill.canto {
+      background: var(--orange-bg);
+      border-color: var(--orange-border);
+      color: var(--orange);
+    }
+
+    .tag-moe { background: #E0E7FF; color: #3730A3; }
+    .tag-note { background: #F1F5F9; color: #475569; }
+
+    .dict-source {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      font-weight: 600;
+      margin: 2px 0 4px;
+    }
+
+    .dict-hetero {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dict-hetero:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .dict-reading {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .dict-bopomofo {
+      font-weight: 500;
+      color: var(--ink-faint);
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .dict-def-item { line-height: 1.55; color: var(--ink); }
+
+    .dict-def-type {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 4px;
+    }
+
+    .dict-def-ex {
+      color: var(--ink-faint);
+      font-size: 12.5px;
+    }
+
+    .dict-fallback-note {
+      font-size: 12px;
+      color: var(--ink-faint);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    /* ================= FOOTER & TOAST ================= */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 14px 16px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-credit a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .footer-credit a:hover { text-decoration: underline; }
+
+    .tag-canto { background: #FEF3C7; color: #92400E; }
+
+    .canto-headword {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .canto-jyutping {
+      font-weight: 700;
+      color: var(--orange);
+      margin-left: 6px;
+    }
+
+    .canto-pinyin {
+      font-weight: 500;
+      color: var(--ink-faint);
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.warn {
+      background: var(--vermilion);
+    }
+
+    .toast.gold {
+      background: #8A6406;
+    }
+
+    .stroke-source-note {
+      margin: 8px 0 0;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      max-width: 200px;
+    }
+
+    .stroke-missing-note {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #B91C1C;
+    }
+
+    .stroke-missing-note.hidden { display: none; }
+
+    .drawer-handle { display: none; }
+
+    .header-compact .header-inner { padding: 6px 12px; gap: 8px; }
+    .header-compact .brand-seal { width: 32px; height: 32px; font-size: 16px; }
+    .header-compact .brand-title { font-size: 18px; }
+    .header-compact .brand-subtitle { display: none; }
+    .header-compact .seg-btn { padding: 4px 8px; font-size: 11px; }
+
+    body.input-folded .input-card .main-textarea,
+    body.input-folded .input-card .toolbar-row { display: none; }
+
+    @media (max-width: 959px) {
+      .main-container {
+        padding: 12px 12px 88px;
+        gap: 12px;
+      }
+
+      .main-textarea {
+        min-height: 64px;
+        max-height: 88px;
+        font-size: 16px;
+      }
+
+      .right-col {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        max-height: 88vh;
+        transform: translateY(calc(100% - 52px));
+        transition: transform 0.28s ease;
+        padding: 0;
+        gap: 0;
+        background: var(--bg-card);
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.18);
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body.drawer-open .right-col {
+        transform: translateY(0);
+      }
+
+      .drawer-handle {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        width: 100%;
+        border: 0;
+        background: var(--bg-card);
+        padding: 16px 16px 12px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--primary);
+        border-radius: 18px 18px 0 0;
+      }
+
+      .drawer-knob {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        width: 42px;
+        height: 4px;
+        margin-left: -21px;
+        border-radius: 999px;
+        background: #D1D5DB;
+      }
+
+      .right-col .card {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .mizi-grid {
+        width: min(72vw, 280px);
+        height: min(72vw, 280px);
+      }
+
+      .stroke-source-note { max-width: min(72vw, 280px); }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .site-header .brand-subtitle { display: none; }
+      .header-inner { padding: 4px 10px; gap: 6px; }
+      .brand-seal { width: 28px; height: 28px; font-size: 15px; }
+      .brand-title { font-size: 16px; }
+      .main-container { padding: 8px 12px 64px; gap: 8px; }
+      .main-textarea { min-height: 40px; max-height: 48px; padding: 6px 10px; }
+      .reader-hint { display: none; }
+      .right-col { max-height: 92vh; transform: translateY(calc(100% - 44px)); }
+    }
+
+    .drawer-backdrop { display: none; }
+
+    @media (max-width: 959px) {
+      .drawer-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 35;
+      }
+      body.drawer-open .drawer-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Notification Layer -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleInspectorDrawer(false)"></div>
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">拼</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title" data-i18n="appTitle">拼音大師</h1>
+            <span class="brand-badge" data-i18n="brandBadge">粵普雙語字詞典</span>
+          </div>
+          <p class="brand-subtitle" data-i18n="appSubtitle">繁簡轉換 · 雙語標音 · 普通話拼讀 · 開源筆順 · 辭典</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Audience Mode Switcher -->
+        <div class="segmented" role="group" aria-label="學習模式">
+          <button type="button" id="preset-hk" class="seg-btn active" onclick="applyPreset('hk')" data-i18n="presetHK">香港人學普通話</button>
+          <button type="button" id="preset-cn" class="seg-btn" onclick="applyPreset('cn')" data-i18n="presetCN">內地人學粵語</button>
+          <button type="button" id="preset-en" class="seg-btn" onclick="applyPreset('en')" data-i18n="presetEN">Foreigners</button>
+        </div>
+
+        <!-- UI Language Switcher -->
+        <div class="segmented" role="group" aria-label="介面語言">
+          <button type="button" id="lang-hk" class="seg-btn lang-btn active" onclick="setUILang('hk')">繁體</button>
+          <button type="button" id="lang-cn" class="seg-btn lang-btn" onclick="setUILang('cn')">简体</button>
+          <button type="button" id="lang-en" class="seg-btn lang-btn" onclick="setUILang('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN TWO-COLUMN WORKSPACE ================= -->
+  <main class="main-container">
+    <!-- LEFT COLUMN: INPUT + DUAL-PINYIN ANNOTATED READER -->
+    <section class="left-col">
+      <!-- Input Card -->
+      <div class="card input-card" id="input-card">
+        <div class="card-body">
+          <div class="input-top-row">
+            <span class="helper-label" data-i18n="inputHint">請輸入或貼上中文，系統將即時標註普通話拼音與粵拼：</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm btn-gold" onclick="loadCurrentPresetSample()" data-i18n="btnLoadSample">
+                ✨ 載入目前模式範例
+              </button>
+              <button type="button" class="btn btn-sm" id="btn-fold-input" onclick="toggleInputFold()" data-i18n="btnFoldInput">收合輸入</button>
+            </div>
+          </div>
+
+          <textarea
+            id="main-textarea"
+            class="main-textarea"
+            placeholder="請輸入或貼上中文..."
+            spellcheck="false"
+          >歡迎使用拼音大師。無論是學習普通話拼音，還是練習粵語粵拼，都可以點擊任意漢字，聆聽標準的聲母、韻母拼讀與詞語釋義。</textarea>
+
+          <div class="toolbar-row">
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" onclick="convertScript('s')">
+                <span data-i18n="btnToSimp">繁轉簡 (CN)</span>
+              </button>
+              <button type="button" class="btn btn-outline-primary" onclick="convertScript('t')">
+                <span data-i18n="btnToTrad">簡轉繁 (HK)</span>
+              </button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm btn-danger-soft" onclick="clearInputText()" data-i18n="btnClear">✕ 清除</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Dual-Pinyin Annotated Reader Card -->
+      <div class="card">
+        <div class="reader-controls">
+          <div class="segmented" role="group" aria-label="標音顯示模式">
+            <button type="button" id="mode-both" class="seg-btn active" onclick="setDisplayMode('both')" data-i18n="modeBoth">雙語並排</button>
+            <button type="button" id="mode-py" class="seg-btn" onclick="setDisplayMode('py')" data-i18n="modePy">僅普通話</button>
+            <button type="button" id="mode-jp" class="seg-btn" onclick="setDisplayMode('jp')" data-i18n="modeJp">僅粵拼</button>
+          </div>
+
+          <div class="btn-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-tone-color" onchange="renderAnnotatedReader()" />
+              <span data-i18n="lblToneColor">聲調配色</span>
+            </label>
+
+            <div class="segmented" role="group" aria-label="字號大小">
+              <button type="button" id="size-sm" class="seg-btn" onclick="setFontSize('sm')" data-i18n="sizeSm">小</button>
+              <button type="button" id="size-md" class="seg-btn active" onclick="setFontSize('md')" data-i18n="sizeMd">中</button>
+              <button type="button" id="size-lg" class="seg-btn" onclick="setFontSize('lg')" data-i18n="sizeLg">大</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Text Reading Bar (Web Speech API: Mandarin & Cantonese) -->
+        <div class="reader-tts-bar">
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-primary" onclick="speakFullText('zh-CN')">
+              <span>🔊</span> <span data-i18n="btnReadMandarin">朗讀普通話</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="speakFullText('zh-HK')">
+              <span>🔊</span> <span data-i18n="btnReadCantonese">朗讀粵語</span>
+            </button>
+            <button type="button" class="btn btn-sm" onclick="stopPhonicsSequence()">
+              <span>⏹</span> <span data-i18n="btnStop">停止</span>
+            </button>
+          </div>
+          <div class="btn-group">
+            <label for="full-tts-rate" class="helper-label" data-i18n="lblReadSpeed">語速：</label>
+            <select id="full-tts-rate" class="select-input">
+              <option value="0.7">0.7x</option>
+              <option value="0.85" selected>0.85x</option>
+              <option value="1.0">1.0x</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="reader-body">
+          <p class="reader-hint">
+            <span>💡</span>
+            <span data-i18n="readerHint">點擊下方任意漢字，查看該字的繁簡筆順、雙語讀音、普通話拼讀與辭典釋義。</span>
+          </p>
+          <div id="annotated-output" class="annotated-flow size-md"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: CHARACTER INSPECTOR, STROKE ORDER, PHONICS & DICTIONARY -->
+    <aside class="right-col" id="inspector-drawer">
+      <button type="button" class="drawer-handle" id="drawer-handle" onclick="toggleInspectorDrawer()" aria-expanded="false">
+        <span class="drawer-knob" aria-hidden="true"></span>
+        <span data-i18n="drawerTitle">漢字詳解與辭典</span>
+      </button>
+      <div class="card">
+        <div class="card-header-bar">
+          <div class="card-header-title">
+            <span data-i18n="inspectorTitle">漢字詳解與辭典</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Top Character Stroke Order (米字格) & Metadata -->
+          <div class="inspector-top">
+            <div class="stroke-col">
+              <div class="stroke-script-tabs" role="group" aria-label="繁簡筆順切換">
+                <button type="button" id="stroke-tab-trad" class="stroke-tab-btn active" onclick="switchStrokeScript('trad')" data-i18n="strokeTrad">繁體筆順</button>
+                <button type="button" id="stroke-tab-simp" class="stroke-tab-btn" onclick="switchStrokeScript('simp')" data-i18n="strokeSimp">簡體筆順</button>
+              </div>
+              <div id="stroke-writer-box" class="mizi-grid" aria-label="米字格筆順顯示區">
+                <span id="insp-char-display" class="stroke-fallback-glyph">拼</span>
+              </div>
+              <div id="stroke-missing-note" class="stroke-missing-note hidden" data-i18n="strokeMissing">此字暫無筆順</div>
+              <p class="stroke-source-note" data-i18n="strokeSourceNote">開源筆順，並非教育局字形表</p>
+              <div class="stroke-actions">
+                <button type="button" class="stroke-action-btn primary" onclick="animateStrokes()" data-i18n="btnAnimate">▶ 筆順</button>
+                <button type="button" class="stroke-action-btn" onclick="startStrokeQuiz()" data-i18n="btnQuiz">✍️ 練習</button>
+                <button type="button" class="stroke-action-btn" onclick="resetStrokeWriter()" title="重置">↺</button>
+              </div>
+              <div id="stroke-quiz-hint" class="stroke-quiz-hint"></div>
+            </div>
+
+            <div class="meta-col">
+              <div class="meta-grid">
+                <div class="meta-box">
+                  <span class="meta-lbl" data-i18n="metaRadical">部首</span>
+                  <span id="insp-radical" class="meta-val meta-val-serif">手</span>
+                </div>
+                <div class="meta-box">
+                  <span class="meta-lbl" data-i18n="metaStrokes">總筆畫</span>
+                  <span id="insp-strokes" class="meta-val">9 畫</span>
+                </div>
+                <div class="meta-box meta-box-wide">
+                  <div>
+                    <span class="meta-lbl" data-i18n="metaTrad">繁體</span>
+                    <span id="insp-trad" class="meta-val meta-val-serif">拼</span>
+                  </div>
+                  <span style="color: var(--ink-faint); font-size: 16px;">⇄</span>
+                  <div>
+                    <span class="meta-lbl" data-i18n="metaSimp">簡體</span>
+                    <span id="insp-simp" class="meta-val meta-val-serif">拼</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Pinyin & Single-Word Audio Cards -->
+          <div class="pron-grid">
+            <div class="pron-card pron-card-py">
+              <div>
+                <div class="pron-lbl" data-i18n="lblMandarinRead">普通話拼音</div>
+                <div id="insp-pinyin" class="pron-val">pīn</div>
+              </div>
+              <button type="button" class="speak-btn" onclick="speakSingleChar('zh-CN')" title="普通話讀字">
+                🔊 <span data-i18n="btnReadWord">讀字</span>
+              </button>
+            </div>
+
+            <div class="pron-card pron-card-jp">
+              <div>
+                <div class="pron-lbl" data-i18n="lblCantoneseRead">粵語粵拼</div>
+                <div id="insp-jyutping" class="pron-val">ping3</div>
+              </div>
+              <button type="button" class="speak-btn" onclick="speakSingleChar('zh-HK')" title="粵語讀字">
+                🔊 <span data-i18n="btnReadWord">讀字</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mandarin Phonics Blending Panel (聲母 → 0.5秒 → 韻母 → 0.5秒 → 讀字) -->
+          <div class="phonics-panel">
+            <div class="phonics-header">
+              <div class="phonics-title">
+                <span>🗣️</span>
+                <span data-i18n="phonicsTitle">普通話拼讀（聲母 → 韻母 → 讀字）</span>
+                <span id="phonics-source-badge" class="audio-source-badge">🎙️ 真人錄音</span>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-primary" onclick="playPhonicsBlend()">
+                  <span>▶</span> <span data-i18n="btnPhonicsPlay">拼讀</span>
+                </button>
+                <button type="button" class="btn btn-sm" onclick="stopPhonicsSequence()">
+                  <span>⏹</span> <span data-i18n="btnStop">停止</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Step Progressive Visual Stage -->
+            <div class="phonics-steps">
+              <button type="button" id="step-card-initial" class="step-card step-initial" onclick="playPhonicsPart('initial')">
+                <span class="step-num" data-i18n="step1Lbl">1. 聲母</span>
+                <span id="phonics-val-initial" class="step-val">p</span>
+              </button>
+              <button type="button" id="step-card-final" class="step-card step-final" onclick="playPhonicsPart('final')">
+                <span class="step-num" data-i18n="step2Lbl">2. 韻母</span>
+                <span id="phonics-val-final" class="step-val">īn</span>
+              </button>
+              <button type="button" id="step-card-char" class="step-card step-char" onclick="playPhonicsPart('char')">
+                <span class="step-num" data-i18n="step3Lbl">3. 整字</span>
+                <span id="phonics-val-char" class="step-val">拼</span>
+                <span id="phonics-val-char-py" class="step-sub">pīn</span>
+              </button>
+            </div>
+
+            <!-- Playback Speed Control Slider -->
+            <div class="rate-row">
+              <label for="phonics-rate-slider" style="font-weight: 600; color: var(--ink-muted);" data-i18n="phonicsRateLabel">
+                🎚️ 拼讀語速
+              </label>
+              <div class="rate-controls">
+                <span style="font-size: 11px; color: var(--ink-faint);" data-i18n="rateSlower">較慢</span>
+                <input
+                  id="phonics-rate-slider"
+                  class="rate-slider"
+                  type="range"
+                  min="0.65"
+                  max="1.10"
+                  step="0.05"
+                  value="0.90"
+                  oninput="updatePhonicsRateLabel()"
+                />
+                <span id="phonics-rate-val" class="rate-badge">0.90x</span>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <!-- Dictionary & Canto-Mando Comparison -->
+          <div>
+            <h2 class="section-heading">
+              <span>📖</span>
+              <span data-i18n="dictTitle">辭典釋義與粵普對照</span>
+            </h2>
+            <div id="insp-dict-content"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 <strong style="color: var(--primary); font-family: var(--font-serif);">拼音大師</strong> / Pinyin Master</span>
+      <span class="footer-credit">粵語詞典：<a href="https://cantonese.org/" target="_blank" rel="noopener noreferrer">CC-Canto</a> © 2015-17 Pleco Inc. · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>　·　漢英詞典：<a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · MDBG</span>
+      <span id="lib-status-note">內建離線粵普字庫已就緒 · 擴充引擎按需非同步載入</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       COMPLETE SELF-CONTAINED VANILLA JAVASCRIPT
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. I18N UI DICTIONARY (繁體 / 简体 / English)
+         ======================================================================= */
+      const I18N = {
+        hk: {
+          appTitle: '拼音大師',
+          brandBadge: '粵普雙語字詞典',
+          appSubtitle: '繁簡轉換 · 雙語標音 · 普通話拼讀 · 開源筆順 · 辭典',
+          presetHK: '香港人學普通話',
+          presetCN: '內地人學粵語',
+          presetEN: 'Foreigners',
+          tabText: '文字輸入',
+          inputHint: '請輸入或貼上中文，系統將即時標註普通話拼音與粵拼：',
+          btnLoadSample: '✨ 載入目前模式範例',
+          btnToSimp: '繁轉簡 (CN)',
+          btnToTrad: '簡轉繁 (HK)',
+          btnClear: '✕ 清除',
+          modeBoth: '雙語並排',
+          modePy: '僅普通話',
+          modeJp: '僅粵拼',
+          btnReadMandarin: '朗讀普通話',
+          btnReadCantonese: '朗讀粵語',
+          lblReadSpeed: '語速：',
+          lblToneColor: '聲調配色',
+          sizeSm: '小',
+          sizeMd: '中',
+          sizeLg: '大',
+          readerHint: '點擊下方任意漢字，查看該字的繁簡筆順、雙語讀音、普通話拼讀與辭典釋義。',
+          inspectorTitle: '漢字詳解與辭典',
+          strokeTrad: '繁體筆順',
+          strokeSimp: '簡體筆順',
+          btnAnimate: '▶ 筆順',
+          btnQuiz: '✍️ 練習',
+          metaRadical: '部首',
+          metaStrokes: '總筆畫',
+          metaTrad: '繁體',
+          metaSimp: '簡體',
+          lblMandarinRead: '普通話拼音',
+          lblCantoneseRead: '粵語粵拼',
+          btnReadWord: '讀字',
+          phonicsTitle: '普通話拼讀（聲母 → 韻母 → 讀字）',
+          btnPhonicsPlay: '拼讀',
+          btnStop: '停止',
+          step1Lbl: '1. 聲母',
+          step2Lbl: '2. 韻母',
+          step3Lbl: '3. 整字',
+          phonicsRateLabel: '🎚️ 拼讀語速',
+          rateSlower: '較慢',
+          dictTitle: '辭典釋義與粵普對照',
+          wholeSyllableTag: '整體認讀',
+          noCantoneseVoice: '此裝置沒有粵語語音，無法朗讀粵語，亦不會改用普通話朗讀',
+          ccCantoTitle: 'CC-Canto · 粵英詞典',
+          ccCantoLoading: '正在載入 CC-Canto 粵語詞典（約 3.4 MB，僅首次）…',
+          ccCantoFail: '粵語詞典（CC-Canto）載入失敗。標音、萌典與內建備援仍可使用。',
+          ccCantoMissing: 'CC-Canto 未收錄此字的精確詞目。',
+          ccCantoContext: '上下文詞',
+          ccCantoExact: '單字詞目',
+          ccCantoExtra: '其他配詞（節錄）',
+          ccCantoMore: '另有 {n} 條含此字的配詞未列出',
+          ccCantoLicense: 'CC BY-SA 3.0 · © 2015-17 Pleco Inc.',
+          btnFoldInput: '收合輸入',
+          btnExpandInput: '展開輸入',
+          drawerTitle: '漢字詳解與辭典',
+          strokeSourceNote: '開源筆順，並非教育局字形表',
+          strokeMissing: '此字暫無筆順',
+          audioHuman: '🎙️ 真人錄音',
+          audioSystem: '🔊 系統語音',
+          strokesUnit: '畫',
+          moeSource: '萌典 · 台灣國語辭典（非粵語辭典）',
+          moeLoading: '正在查詢萌典（台灣國語辭典）…',
+          moreDefs: '…另有 {n} 則釋義',
+          ccCedictTitle: 'CC-CEDICT · 漢英詞典',
+          ccCedictLoading: '正在載入 CC-CEDICT 漢英詞典（書面詞，約 4–10 MB）…',
+          ccCedictFail: 'CC-CEDICT 載入失敗。標音與其他辭典仍可使用。',
+          ccCedictMissing: 'CC-CEDICT 未收錄此字的精確詞目。',
+          ccCedictLicense: 'CC BY-SA 4.0 · MDBG',
+          inspectorEmpty: '請點選一個漢字，查看筆順、讀音與辭典。',
+          pageTitle: '拼音大師 — 粵普雙語拼音與筆順學習工具'
+
+        },
+        cn: {
+          appTitle: '拼音大師',
+          brandBadge: '粤普双语字词典',
+          appSubtitle: '繁简转换 · 双语标音 · 普通话拼读 · 开源笔顺 · 辞典',
+          presetHK: '香港人学普通话',
+          presetCN: '内地人学粤语',
+          presetEN: 'Foreigners',
+          tabText: '文字输入',
+          inputHint: '请输入或粘贴中文，系统将即时标注普通话拼音与粤拼：',
+          btnLoadSample: '✨ 载入当前模式范例',
+          btnToSimp: '繁转简 (CN)',
+          btnToTrad: '简转繁 (HK)',
+          btnClear: '✕ 清除',
+          modeBoth: '双语并排',
+          modePy: '仅普通话',
+          modeJp: '仅粤拼',
+          btnReadMandarin: '朗读普通话',
+          btnReadCantonese: '朗读粤语',
+          lblReadSpeed: '语速：',
+          lblToneColor: '声调配色',
+          sizeSm: '小',
+          sizeMd: '中',
+          sizeLg: '大',
+          readerHint: '点击下方任意汉字，查看该字的繁简笔顺、双语读音、普通话拼读与辞典释义。',
+          inspectorTitle: '汉字详解与辞典',
+          strokeTrad: '繁体笔顺',
+          strokeSimp: '简体笔顺',
+          btnAnimate: '▶ 笔顺',
+          btnQuiz: '✍️ 练习',
+          metaRadical: '部首',
+          metaStrokes: '总笔画',
+          metaTrad: '繁体',
+          metaSimp: '简体',
+          lblMandarinRead: '普通话拼音',
+          lblCantoneseRead: '粤语粤拼',
+          btnReadWord: '读字',
+          phonicsTitle: '普通话拼读（声母 → 韵母 → 读字）',
+          btnPhonicsPlay: '拼读',
+          btnStop: '停止',
+          step1Lbl: '1. 声母',
+          step2Lbl: '2. 韵母',
+          step3Lbl: '3. 整字',
+          phonicsRateLabel: '🎚️ 拼读语速',
+          rateSlower: '较慢',
+          dictTitle: '辞典释义与粤普对照',
+          wholeSyllableTag: '整体认读',
+          noCantoneseVoice: '此装置没有粤语语音，无法朗读粤语，亦不会改用普通话朗读',
+          ccCantoTitle: 'CC-Canto · 粤英词典',
+          ccCantoLoading: '正在载入 CC-Canto 粤语词典（约 3.4 MB，仅首次）…',
+          ccCantoFail: '粤语词典（CC-Canto）载入失败。标音、萌典与内建备援仍可使用。',
+          ccCantoMissing: 'CC-Canto 未收录此字的精确词目。',
+          ccCantoContext: '上下文词',
+          ccCantoExact: '单字词目',
+          ccCantoExtra: '其他配词（节录）',
+          ccCantoMore: '另有 {n} 条含此字的配词未列出',
+          ccCantoLicense: 'CC BY-SA 3.0 · © 2015-17 Pleco Inc.',
+          btnFoldInput: '收合输入',
+          btnExpandInput: '展开输入',
+          drawerTitle: '汉字详解与辞典',
+          strokeSourceNote: '开源笔顺，并非教育局字形表',
+          strokeMissing: '此字暂无笔顺',
+          audioHuman: '🎙️ 真人录音',
+          audioSystem: '🔊 系统语音',
+          strokesUnit: '画',
+          moeSource: '萌典 · 台湾国语辞典（非粤语辞典）',
+          moeLoading: '正在查询萌典（台湾国语辞典）…',
+          moreDefs: '…另有 {n} 则释义',
+          ccCedictTitle: 'CC-CEDICT · 汉英词典',
+          ccCedictLoading: '正在载入 CC-CEDICT 汉英词典（书面词，约 4–10 MB）…',
+          ccCedictFail: 'CC-CEDICT 载入失败。标音与其他辞典仍可使用。',
+          ccCedictMissing: 'CC-CEDICT 未收录此字的精确词目。',
+          ccCedictLicense: 'CC BY-SA 4.0 · MDBG',
+          inspectorEmpty: '请点选一个汉字，查看笔顺、读音与辞典。',
+          pageTitle: '拼音大师 — 粤普双语拼音与笔顺学习工具'
+
+        },
+        en: {
+          appTitle: 'Pinyin Master',
+          brandBadge: 'Bilingual Lexicon',
+          appSubtitle: 'Trad/Simp · Dual Pinyin · Phonics · Open Stroke Order · Dictionary',
+          presetHK: 'HK → Mandarin',
+          presetCN: 'Mainland → Canto',
+          presetEN: 'Foreigners',
+          tabText: 'Text Input',
+          inputHint: 'Type or paste Chinese text for instant Mandarin Pinyin & Cantonese Jyutping:',
+          btnLoadSample: '✨ Load Mode Sample',
+          btnToSimp: 'To Simplified',
+          btnToTrad: 'To Traditional',
+          btnClear: '✕ Clear',
+          modeBoth: 'Both',
+          modePy: 'Pinyin Only',
+          modeJp: 'Jyutping Only',
+          btnReadMandarin: 'Read Mandarin',
+          btnReadCantonese: 'Read Cantonese',
+          lblReadSpeed: 'Speed:',
+          lblToneColor: 'Tone Colors',
+          sizeSm: 'S',
+          sizeMd: 'M',
+          sizeLg: 'L',
+          readerHint: 'Tap any Chinese character below to see stroke order, phonics and dictionary entries.',
+          inspectorTitle: 'Character & Dictionary',
+          strokeTrad: 'Trad',
+          strokeSimp: 'Simp',
+          btnAnimate: '▶ Strokes',
+          btnQuiz: '✍️ Practice',
+          metaRadical: 'Radical',
+          metaStrokes: 'Strokes',
+          metaTrad: 'Trad',
+          metaSimp: 'Simp',
+          lblMandarinRead: 'Mandarin Pinyin',
+          lblCantoneseRead: 'Cantonese Jyutping',
+          btnReadWord: 'Speak',
+          phonicsTitle: 'Mandarin Phonics (Initial → Final → Word)',
+          btnPhonicsPlay: 'Blend',
+          btnStop: 'Stop',
+          step1Lbl: '1. Initial',
+          step2Lbl: '2. Final',
+          step3Lbl: '3. Word',
+          phonicsRateLabel: '🎚️ Phonics Speed',
+          rateSlower: 'Slower',
+          dictTitle: 'Dictionary & Canto-Mando Notes',
+          wholeSyllableTag: 'Whole',
+          noCantoneseVoice: 'This device has no Cantonese voice. Cantonese will not be spoken, and Mandarin will not be used as a substitute.',
+          ccCantoTitle: 'CC-Canto · Cantonese–English Dictionary',
+          ccCantoLoading: 'Loading CC-Canto (about 3.4 MB, first time only)…',
+          ccCantoFail: 'Failed to load the Cantonese dictionary (CC-Canto). Pinyin, Moedict and the built-in fallback still work.',
+          ccCantoMissing: 'CC-Canto has no exact entry for this character.',
+          ccCantoContext: 'In context',
+          ccCantoExact: 'Exact character entries',
+          ccCantoExtra: 'Other compounds (sample)',
+          ccCantoMore: '{n} more compounds containing this character are not listed',
+          ccCantoLicense: 'CC BY-SA 3.0 · © 2015-17 Pleco Inc.',
+          btnFoldInput: 'Collapse input',
+          btnExpandInput: 'Expand input',
+          drawerTitle: 'Character details & dictionary',
+          strokeSourceNote: 'Open-source stroke order; not an EDB glyph chart',
+          strokeMissing: 'No stroke data for this character',
+          audioHuman: '🎙️ Human recording',
+          audioSystem: '🔊 System voice',
+          strokesUnit: 'strokes',
+          moeSource: 'Moedict · Taiwan Mandarin (not a Cantonese dictionary)',
+          moeLoading: 'Looking up Moedict (Taiwan Mandarin)…',
+          moreDefs: '…plus {n} more senses',
+          ccCedictTitle: 'CC-CEDICT · Chinese–English',
+          ccCedictLoading: 'Loading CC-CEDICT (written Chinese, about 4–10 MB)…',
+          ccCedictFail: 'Failed to load CC-CEDICT. Pinyin and other dictionaries still work.',
+          ccCedictMissing: 'CC-CEDICT has no exact entry for this character.',
+          ccCedictLicense: 'CC BY-SA 4.0 · MDBG',
+          inspectorEmpty: 'Tap a character to see strokes, pronunciation and dictionary entries.',
+          pageTitle: 'Pinyin Master — Mandarin & Cantonese Phonics'
+
+        }
+      };
+
+      /* =======================================================================
+         2. PRESET SAMPLES (HK MODE USES STANDARD WRITTEN CHINESE 書面語)
+         ======================================================================= */
+      const PRESET_SAMPLES = {
+        hk: '歡迎使用拼音大師。無論是學習普通話拼音，還是練習粵語粵拼，都可以點擊任意漢字，聆聽標準的聲母、韻母拼讀與詞語釋義。',
+        cn: '你好！今日天气几好，唔该借问声去地铁站点行呀？多谢晒，慢慢行！',
+        en: '你好，歡迎使用拼音大師！我們一起練習普通話拼音和香港粵語，認識漢字與詞語。'
+      };
+
+      /* =======================================================================
+         3. BUILT-IN OFFLINE CHARACTER DATABASE (PINYIN, JYUTPING, DICT, META)
+         ======================================================================= */
+      const CHAR_DB = {
+        '歡': { py: 'huān', jp: 'fun1', trad: '歡', simp: '欢', radical: '欠', strokes: 22, en: 'joyous; welcome', zh: '喜悅、高興；歡迎', yue: '粵語常用「歡迎」、「歡喜」', ex: ['歡迎', '歡樂', '喜歡'] },
+        '迎': { py: 'yíng', jp: 'jing4', trad: '迎', simp: '迎', radical: '辵', strokes: 7, en: 'welcome; greet', zh: '接待、迎接', yue: '歡迎（fun1 jing4）', ex: ['歡迎', '迎接', '迎面'] },
+        '使': { py: 'shǐ', jp: 'sai2', trad: '使', simp: '使', radical: '人', strokes: 8, en: 'use; employ; cause', zh: '運用、支使；讓', yue: '粵語口語常說「唔使」（不用）', ex: ['使用', '使命', '唔使 (粵)'] },
+        '用': { py: 'yòng', jp: 'jung6', trad: '用', simp: '用', radical: '用', strokes: 5, en: 'use; apply', zh: '使用、運用；費用', yue: '粵語「有用」、「唔夠用」', ex: ['使用', '有用', '用心'] },
+        '拼': { py: 'pīn', jp: 'ping3', trad: '拼', simp: '拼', radical: '手', strokes: 9, en: 'spell; piece together', zh: '連合、拼合；按發音規則拼讀', yue: '粵語常講「拼音」、「粵拼」、「拼命」', ex: ['拼音', '拼讀', '粵拼'] },
+        '音': { py: 'yīn', jp: 'jam1', trad: '音', simp: '音', radical: '音', strokes: 9, en: 'sound; tone; pronunciation', zh: '聲音、讀音、音樂', yue: '讀音（duk6 jam1）、普通話拼音', ex: ['拼音', '聲音', '讀音'] },
+        '神': { py: 'shén', jp: 'san4', trad: '神', simp: '神', radical: '示', strokes: 10, en: 'spirit; extraordinary', zh: '神靈；精神；神奇出色', yue: '粵語「精神」（zing1 san4）', ex: ['神器', '神奇', '精神'] },
+        '器': { py: 'qì', jp: 'hei3', trad: '器', simp: '器', radical: '口', strokes: 16, en: 'tool; instrument; vessel', zh: '器具、工具、儀器', yue: '樂器（ngok6 hei3）、電器', ex: ['神器', '工具', '樂器'] },
+        '無': { py: 'wú', jp: 'mou4', trad: '無', simp: '无', radical: '火', strokes: 12, en: 'without; no; not', zh: '沒有；不', yue: '粵語書面用「無」，口語作「冇（mou5）」', ex: ['無論', '無法', '冇 (粵口語)'] },
+        '論': { py: 'lùn', jp: 'leon6', trad: '論', simp: '论', radical: '言', strokes: 15, en: 'discuss; theory; regardless', zh: '討論、言論；無論', yue: '討論（tou2 leon6）', ex: ['無論', '討論', '評論'] },
+        '是': { py: 'shì', jp: 'si6', trad: '是', simp: '是', radical: '日', strokes: 9, en: 'to be; yes; right', zh: '表示判斷；正確', yue: '粵語口語多用「係（hai6）」', ex: ['還是', '是非', '係 (粵口語)'] },
+        '學': { py: 'xué', jp: 'hok6', trad: '學', simp: '学', radical: '子', strokes: 16, en: 'learn; study; school', zh: '學習、模仿；學問', yue: '粵語「返學」（上學）、「學嘢」（學東西）', ex: ['學習', '學校', '返學 (粵)'] },
+        '習': { py: 'xí', jp: 'zaap6', trad: '習', simp: '习', radical: '羽', strokes: 11, en: 'practice; habit', zh: '溫習、練習；習慣', yue: '溫習（wan1 zaap6）、練習', ex: ['學習', '練習', '習慣'] },
+        '普': { py: 'pǔ', jp: 'pou2', trad: '普', simp: '普', radical: '日', strokes: 12, en: 'universal; general', zh: '普遍、普通', yue: '普通話（pou2 tung1 waa2）', ex: ['普通話', '普遍', '普及'] },
+        '通': { py: 'tōng', jp: 'tung1', trad: '通', simp: '通', radical: '辵', strokes: 10, en: 'through; communicate; common', zh: '暢通、貫通、普通', yue: '交通（gaau1 tung1）、通知', ex: ['普通話', '溝通', '通知'] },
+        '話': { py: 'huà', jp: 'waa2', trad: '話', simp: '话', radical: '言', strokes: 13, en: 'speech; language; words', zh: '言語、話語', yue: '粵語口語「講嘢」；「話畀你聽」（告訴你）', ex: ['普通話', '說話', '廣東話'] },
+        '還': { py: 'hái', jp: 'waan4', trad: '還', simp: '还', radical: '辵', strokes: 16, en: 'still; or; return', zh: '仍然；選擇連詞「還是」；歸還 (huán)', yue: '粵語口語「仲係」、「定係」', ex: ['還是', '還有', '歸還'] },
+        '練': { py: 'liàn', jp: 'lin6', trad: '練', simp: '练', radical: '糸', strokes: 15, en: 'practice; train; drill', zh: '反覆學習、訓練', yue: '練習（lin6 zaap6）', ex: ['練習', '訓練', '熟練'] },
+        '粵': { py: 'yuè', jp: 'jyut6', trad: '粵', simp: '粤', radical: '米', strokes: 12, en: 'Cantonese; Guangdong', zh: '廣東的簡稱；粵語', yue: '粵語（jyut6 jyu5）、粵拼（jyut6 ping3）', ex: ['粵語', '粵拼', '粵劇'] },
+        '語': { py: 'yǔ', jp: 'jyu5', trad: '語', simp: '语', radical: '言', strokes: 14, en: 'language; speech', zh: '語言、話語', yue: '粵語、詞語（ci4 jyu5）', ex: ['粵語', '語言', '詞語'] },
+        '都': { py: 'dōu', jp: 'dou1', trad: '都', simp: '都', radical: '邑', strokes: 11, en: 'all; both; capital', zh: '全、皆；大都市 (dū)', yue: '粵語普粵同用「都」', ex: ['都可以', '都市', '全部'] },
+        '可': { py: 'kě', jp: 'ho2', trad: '可', simp: '可', radical: '口', strokes: 5, en: 'can; may; able', zh: '能夠、允許', yue: '可以（ho2 ji5）、可能', ex: ['可以', '可能', '可愛'] },
+        '以': { py: 'yǐ', jp: 'ji5', trad: '以', simp: '以', radical: '人', strokes: 5, en: 'use; by; so as to', zh: '用、憑藉；以前、可以', yue: '可以、以前（ji5 cin4）', ex: ['可以', '以前', '以為'] },
+        '點': { py: 'diǎn', jp: 'dim2', trad: '點', simp: '点', radical: '黑', strokes: 17, en: 'click; dot; o\'clock; how (Canto)', zh: '輕觸、小點、時刻', yue: '粵語口語「點解」（為什麼）、「點行」（怎麼走）', ex: ['點擊', '點解 (粵)', '點心'] },
+        '擊': { py: 'jī', jp: 'gik1', trad: '擊', simp: '击', radical: '手', strokes: 17, en: 'hit; click; strike', zh: '敲打、點擊', yue: '點擊（dim2 gik1）', ex: ['點擊', '打擊', '雙擊'] },
+        '任': { py: 'rèn', jp: 'jam6', trad: '任', simp: '任', radical: '人', strokes: 6, en: 'any; appoint; duty', zh: '隨意、無論；擔任', yue: '任意（jam6 ji3）、責任', ex: ['任意', '任何', '責任'] },
+        '意': { py: 'yì', jp: 'ji3', trad: '意', simp: '意', radical: '心', strokes: 13, en: 'meaning; idea; wish', zh: '意思、心意、願望', yue: '意思（ji3 si1）、鍾意（喜歡）', ex: ['任意', '意思', '注意'] },
+        '漢': { py: 'hàn', jp: 'hon3', trad: '漢', simp: '汉', radical: '水', strokes: 14, en: 'Chinese; Han', zh: '漢族、漢字、漢語', yue: '漢字（hon3 zi6）、漢語', ex: ['漢字', '漢語', '漢朝'] },
+        '字': { py: 'zì', jp: 'zi6', trad: '字', simp: '字', radical: '子', strokes: 6, en: 'character; word', zh: '文字、漢字', yue: '寫字（se2 zi6）、字典', ex: ['漢字', '字典', '寫字'] },
+        '聆': { py: 'líng', jp: 'ling4', trad: '聆', simp: '聆', radical: '耳', strokes: 11, en: 'listen attentively', zh: '細聽、傾聽', yue: '聆聽（ling4 ting1）', ex: ['聆聽', '聆訊'] },
+        '聽': { py: 'tīng', jp: 'ting1', trad: '聽', simp: '听', radical: '耳', strokes: 22, en: 'listen; hear', zh: '用耳朵感受聲音', yue: '粵語讀「ting1」（聽音樂）或「teng1」（聽日＝明天）', ex: ['聆聽', '聽見', '聽日 (粵)'] },
+        '標': { py: 'biāo', jp: 'biu1', trad: '標', simp: '标', radical: '木', strokes: 15, en: 'mark; standard; label', zh: '記號、準則、標註', yue: '標準（biu1 zeon2）、標點', ex: ['標準', '標音', '目標'] },
+        '準': { py: 'zhǔn', jp: 'zeon2', trad: '準', simp: '准', radical: '水', strokes: 13, en: 'accurate; standard', zh: '準確、標準、允許', yue: '標準、準備（zeon2 bei6）', ex: ['標準', '準確', '準備'] },
+        '的': { py: 'de', jp: 'dik1', trad: '的', simp: '的', radical: '白', strokes: 8, en: 'possessive particle', zh: '結構助詞，表所屬或修飾', yue: '粵語口語多用「嘅（ge3）」', ex: ['我的', '標準的', '嘅 (粵口語)'] },
+        '聲': { py: 'shēng', jp: 'seng1', trad: '聲', simp: '声', radical: '耳', strokes: 17, en: 'sound; voice; tone', zh: '聲音、聲母、聲調', yue: '文讀 sing1（聲母），白讀 seng1（大聲）', ex: ['聲母', '聲調', '聲音'] },
+        '母': { py: 'mǔ', jp: 'mou5', trad: '母', simp: '母', radical: '毋', strokes: 5, en: 'mother; initial/final in phonics', zh: '母親；拼音中的聲母與韻母', yue: '聲母（sing1 mou5）、韻母', ex: ['聲母', '韻母', '母親'] },
+        '韻': { py: 'yùn', jp: 'wan5', trad: '韻', simp: '韵', radical: '音', strokes: 19, en: 'rhyme; final (phonics)', zh: '韻母、韻律、風韻', yue: '韻母（wan5 mou5）', ex: ['韻母', '押韻', '韻律'] },
+        '讀': { py: 'dú', jp: 'duk6', trad: '讀', simp: '读', radical: '言', strokes: 22, en: 'read aloud; study', zh: '朗讀、閱讀、讀音', yue: '讀書（duk6 syu1）、拼讀', ex: ['拼讀', '讀音', '閱讀'] },
+        '與': { py: 'yǔ', jp: 'jyu5', trad: '與', simp: '与', radical: '臼', strokes: 13, en: 'and; with; give', zh: '和、跟；給予', yue: '書面連詞，口語作「同（tung4）」', ex: ['與此同時', '參與', '同 (粵口語)'] },
+        '詞': { py: 'cí', jp: 'ci4', trad: '詞', simp: '词', radical: '言', strokes: 12, en: 'word; term; lyrics', zh: '詞語、詞典、歌詞', yue: '詞語（ci4 jyu5）、歌詞', ex: ['詞語', '詞典', '歌詞'] },
+        '釋': { py: 'shì', jp: 'sik1', trad: '釋', simp: '释', radical: '釆', strokes: 20, en: 'explain; release', zh: '解釋、說明；釋放', yue: '釋義（sik1 ji6）、解釋', ex: ['釋義', '解釋', '釋放'] },
+        '義': { py: 'yì', jp: 'ji6', trad: '義', simp: '义', radical: '羊', strokes: 13, en: 'meaning; righteousness', zh: '意義、含義；正義', yue: '釋義、意義（ji3 ji6）', ex: ['釋義', '意義', '正義'] },
+        '你': { py: 'nǐ', jp: 'nei5', trad: '你', simp: '你', radical: '人', strokes: 7, en: 'you', zh: '第二人稱代詞', yue: '粵語常讀 nei5（亦見懶音 lei5）', ex: ['你好', '你們', '多謝你'] },
+        '好': { py: 'hǎo', jp: 'hou2', trad: '好', simp: '好', radical: '女', strokes: 6, en: 'good; well; very', zh: '美善、優良；很', yue: '粵語「好好味」（很好吃）、「好靚」', ex: ['你好', '好看', '好味 (粵)'] },
+        '今': { py: 'jīn', jp: 'gam1', trad: '今', simp: '今', radical: '人', strokes: 4, en: 'today; now', zh: '現在、今天', yue: '粵語「今日」（今天）、「今晚」', ex: ['今日', '今天', '今年'] },
+        '日': { py: 'rì', jp: 'jat6', trad: '日', simp: '日', radical: '日', strokes: 4, en: 'day; sun', zh: '太陽；日子', yue: '今日（gam1 jat6）、聽日（明天）', ex: ['今日', '日子', '太陽'] },
+        '天': { py: 'tiān', jp: 'tin1', trad: '天', simp: '天', radical: '大', strokes: 4, en: 'sky; day; weather', zh: '天空、天氣、日子', yue: '天氣（tin1 hei3）', ex: ['天氣', '今天', '天空'] },
+        '氣': { py: 'qì', jp: 'hei3', trad: '氣', simp: '气', radical: '气', strokes: 10, en: 'air; weather; spirit', zh: '空氣、天氣、氣象', yue: '天氣、客氣（haak3 hei3）', ex: ['天氣', '空氣', '客氣'] },
+        '幾': { py: 'jǐ', jp: 'gei2', trad: '幾', simp: '几', radical: '幺', strokes: 12, en: 'how many; quite (Canto)', zh: '詢問數量；數目不多', yue: '粵語口語「幾好」＝「蠻好、相當不錯」', ex: ['幾好 (粵)', '幾時 (粵)', '幾個'] },
+        '唔': { py: 'ńg', jp: 'm4', trad: '唔', simp: '唔', radical: '口', strokes: 10, en: 'not (Cantonese)', zh: '粵語否定詞，相當於普通話「不」', yue: '唔該（勞駕／謝謝）、唔係（不是）', ex: ['唔該 (粵)', '唔係 (粵)', '唔好意思'] },
+        '該': { py: 'gāi', jp: 'goi1', trad: '該', simp: '该', radical: '言', strokes: 13, en: 'should; ought', zh: '應當、應該', yue: '唔該（m4 goi1）：請求幫忙或感謝服務', ex: ['唔該 (粵)', '應該', '該當'] },
+        '借': { py: 'jiè', jp: 'ze3', trad: '借', simp: '借', radical: '人', strokes: 10, en: 'borrow; excuse me', zh: '暫用他人財物；藉助', yue: '借問聲（請問一下）、借借（借過）', ex: ['借問聲 (粵)', '借過', '借書'] },
+        '問': { py: 'wèn', jp: 'man6', trad: '問', simp: '问', radical: '口', strokes: 11, en: 'ask; inquire', zh: '詢問、發問', yue: '請問（cing2 man6）、問題', ex: ['請問', '問題', '借問聲'] },
+        '去': { py: 'qù', jp: 'heoi3', trad: '去', simp: '去', radical: '厶', strokes: 5, en: 'go; leave', zh: '前往、離開', yue: '去邊度（去哪裡）', ex: ['去邊度 (粵)', '過去', '出去'] },
+        '地': { py: 'dì', jp: 'dei6', trad: '地', simp: '地', radical: '土', strokes: 6, en: 'ground; earth; place', zh: '土地、地方；助詞 (de)', yue: '地鐵（dei6 tit3）、地方', ex: ['地鐵', '地方', '地球'] },
+        '鐵': { py: 'tiě', jp: 'tit3', trad: '鐵', simp: '铁', radical: '金', strokes: 21, en: 'iron; railway', zh: '金屬元素；鐵路', yue: '地鐵、港鐵（gong2 tit3）', ex: ['地鐵', '港鐵', '鐵路'] },
+        '站': { py: 'zhàn', jp: 'zaam6', trad: '站', simp: '站', radical: '立', strokes: 10, en: 'station; stand', zh: '車站、站立', yue: '地鐵站（dei6 tit3 zaam6）', ex: ['地鐵站', '車站', '站立'] },
+        '行': { py: 'xíng', jp: 'haang4', trad: '行', simp: '行', radical: '行', strokes: 6, en: 'walk; go; okay', zh: '行走、通行；行業 (háng)', yue: '粵語「行路」（走路）、「點行」（怎麼走）', ex: ['行路 (粵)', '慢慢行', '步行'] },
+        '呀': { py: 'ya', jp: 'aa3', trad: '呀', simp: '呀', radical: '口', strokes: 7, en: 'modal particle', zh: '語氣助詞，表疑問或親切感', yue: '粵語句末常用語氣詞（aa3）', ex: ['點行呀 (粵)', '好呀'] },
+        '多': { py: 'duō', jp: 'do1', trad: '多', simp: '多', radical: '夕', strokes: 6, en: 'many; much; thank', zh: '數量大；超出', yue: '多謝（用於收禮或受惠）；唔該（用於服務）', ex: ['多謝', '好多', '多少'] },
+        '謝': { py: 'xiè', jp: 'ze6', trad: '謝', simp: '谢', radical: '言', strokes: 17, en: 'thank; decline', zh: '感謝、致謝', yue: '多謝晒（非常感謝）', ex: ['多謝', '謝謝', '多謝晒 (粵)'] },
+        '晒': { py: 'shài', jp: 'saai3', trad: '晒', simp: '晒', radical: '日', strokes: 10, en: 'all; completely (Canto)', zh: '在陽光下曝曬；粵語表「全部、徹底」', yue: '多謝晒（非常感謝）、食晒（吃完）', ex: ['多謝晒 (粵)', '食晒 (粵)'] },
+        '慢': { py: 'màn', jp: 'maan6', trad: '慢', simp: '慢', radical: '心', strokes: 14, en: 'slow; gradual', zh: '緩慢、不快', yue: '慢慢行（慢走、路上小心）', ex: ['慢慢', '慢走', '慢慢行 (粵)'] },
+        '中': { py: 'zhōng', jp: 'zung1', trad: '中', simp: '中', radical: '丨', strokes: 4, en: 'middle; China', zh: '中央、當中；中國、中文', yue: '中文（zung1 man4）、香港中環', ex: ['中文', '中國', '中間'] },
+        '文': { py: 'wén', jp: 'man4', trad: '文', simp: '文', radical: '文', strokes: 4, en: 'language; writing; culture', zh: '文字、文章、文化', yue: '中文、文化（man4 faa3）', ex: ['中文', '文字', '文化'] },
+        '我': { py: 'wǒ', jp: 'ngo5', trad: '我', simp: '我', radical: '戈', strokes: 7, en: 'I; me', zh: '第一人稱代詞', yue: '我哋（我們）', ex: ['我們', '我哋 (粵)', '自我'] },
+        '們': { py: 'men', jp: 'mun4', trad: '們', simp: '们', radical: '人', strokes: 10, en: 'plural marker', zh: '人稱複數後綴', yue: '粵語口語作「哋（dei6）」', ex: ['我們', '你們', '哋 (粵口語)'] },
+        '一': { py: 'yī', jp: 'jat1', trad: '一', simp: '一', radical: '一', strokes: 1, en: 'one; a; single', zh: '數目一；全部', yue: '一起（jat1 hei2）、一齊（粵口語）', ex: ['一起', '一齊 (粵)', '第一'] },
+        '起': { py: 'qǐ', jp: 'hei2', trad: '起', simp: '起', radical: '走', strokes: 10, en: 'rise; start; together', zh: '站起、開始、一起', yue: '起身（起床）、一起', ex: ['一起', '開始', '起身 (粵)'] },
+        '和': { py: 'hé', jp: 'wo4', trad: '和', simp: '和', radical: '口', strokes: 8, en: 'and; harmony; peace', zh: '連詞「與、跟」；和諧', yue: '書面用「和」，口語多用「同（tung4）」', ex: ['和平', '和諧', '同 (粵口語)'] },
+        '香': { py: 'xiāng', jp: 'hoeng1', trad: '香', simp: '香', radical: '香', strokes: 9, en: 'fragrant; Hong Kong', zh: '氣味芬芳；香港簡稱', yue: '香港（hoeng1 gong2）', ex: ['香港', '香味', '清香'] },
+        '港': { py: 'gǎng', jp: 'gong2', trad: '港', simp: '港', radical: '水', strokes: 12, en: 'harbor; port; HK', zh: '港口、香港', yue: '香港、港口、港鐵', ex: ['香港', '港口', '港鐵'] },
+        '認': { py: 'rèn', jp: 'jing6', trad: '認', simp: '认', radical: '言', strokes: 14, en: 'recognize; know', zh: '辨認、認識、承認', yue: '認識（jing6 sik1）、認真', ex: ['認識', '認真', '承認'] },
+        '識': { py: 'shí', jp: 'sik1', trad: '識', simp: '识', radical: '言', strokes: 19, en: 'know; knowledge', zh: '認識、知識', yue: '粵語「識唔識」（會不會／認不認識）', ex: ['認識', '知識', '識做 (粵)'] },
+        '單': { py: 'dān', jp: 'daan1', trad: '單', simp: '单', radical: '口', strokes: 12, en: 'single; simple; list', zh: '單一、簡單、名單', yue: '簡單（gaan2 daan1）、埋單（結帳）', ex: ['單詞', '簡單', '埋單 (粵)'] }
+      };
+
+      /* =======================================================================
+         4. OFFLINE TRADITIONAL <-> SIMPLIFIED MAP
+         ======================================================================= */
+      const T2S_MAP = {
+        '歡': '欢', '銀': '银', '無': '无', '論': '论', '學': '学', '習': '习', '話': '话',
+        '還': '还', '樂': '乐', '長': '长', '練': '练', '粵': '粤', '語': '语', '點': '点', '擊': '击',
+        '漢': '汉', '聽': '听', '標': '标', '準': '准', '聲': '声', '韻': '韵',
+        '讀': '读', '與': '与', '詞': '词', '釋': '释', '義': '义', '氣': '气',
+        '幾': '几', '該': '该', '問': '问', '鐵': '铁', '謝': '谢', '們': '们',
+        '認': '认', '識': '识', '單': '单', '簡': '简', '體': '体', '繁': '繁',
+        '轉': '转', '換': '换', '寫': '写', '畫': '画', '筆': '笔', '順': '顺',
+        '辭': '辞', '廣': '广', '東': '东', '國': '国', '內': '内', '邊': '边',
+        '進': '进', '來': '来', '時': '时', '間': '间', '開': '开', '關': '关',
+        '書': '书', '說': '说', '請': '请', '讓': '让', '這': '这', '個': '个',
+        '為': '为', '對': '对', '應': '应', '現': '现', '實': '实', '驗': '验',
+        '電': '电', '腦': '脑', '網': '网', '頁': '页', '圖': '图', '雙': '双'
+      };
+      const S2T_MAP = {};
+      Object.keys(T2S_MAP).forEach((t) => { S2T_MAP[T2S_MAP[t]] = t; });
+
+      /* =======================================================================
+         5. APPLICATION STATE
+         ======================================================================= */
+      let uiLang = 'hk';
+      let currentPreset = 'hk';
+      let displayMode = 'both';
+      let fontSizeMode = 'md';
+      let selectedChar = '拼';
+      let strokeScriptMode = 'trad';
+      let hanziWriterInstance = null;
+      let isComposingIME = false;
+
+      // Optional lazy-loaded external engines
+      let openccT2S = null;
+      let openccS2T = null;
+      let loadedEngineNames = [];
+      let ccCedictState = 'idle';
+      let ccCedictIndex = null;
+      let ccCedictLoadPromise = null;
+      let inputFolded = false;
+
+      // Contextual reading of the character currently being inspected
+      let selectedCharIndex = -1;
+      let selectedPinyin = 'pīn';
+      let selectedJyutping = 'ping3';
+      const moedictCache = Object.create(null);
+      let inspectSeq = 0;
+      let ccCantoState = 'idle';
+      let ccCantoIndex = null;
+      let ccCantoLoadPromise = null;
+      let cachedVoices = null;
+      let voicesReadyPromise = null;
+
+      // Phonics audio state
+      let phonicsSeqId = 0;
+      let phonicsTimers = [];
+      let activeUtterance = null;
+      let activeAudioEl = null;
+
+      /* =======================================================================
+         6. HELPER UTILITIES
+         ======================================================================= */
+      function showToast(msg, type) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        container.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 260);
+        }, 2600);
+      }
+
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+
+      function isHanzi(ch) {
+        return /[\u4E00-\u9FFF\u3400-\u4DBF]/.test(ch);
+      }
+
+      function toSimplified(str) {
+        if (openccT2S) {
+          try { return openccT2S(str); } catch (e) {}
+        }
+        return Array.from(str).map((c) => T2S_MAP[c] || c).join('');
+      }
+
+      function toTraditional(str) {
+        if (openccS2T) {
+          try { return openccS2T(str); } catch (e) {}
+        }
+        return Array.from(str).map((c) => S2T_MAP[c] || c).join('');
+      }
+
+      function getCharEntry(ch) {
+        if (!ch) return null;
+        return CHAR_DB[ch] || CHAR_DB[toTraditional(ch)] || CHAR_DB[toSimplified(ch)] || null;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getPinyinProApi() {
+        if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+          return window.pinyinPro;
+        }
+        return null;
+      }
+
+      function getToJyutpingApi() {
+        const api = window.ToJyutping;
+        if (api && typeof api.getJyutpingList === 'function') return api;
+        return null;
+      }
+
+      // Isolated-character fallback only. Reader annotations must use whole-text helpers below.
+      function getMandarinPinyinSingle(ch) {
+        const api = getPinyinProApi();
+        if (api) {
+          try {
+            const source = toSimplified(ch);
+            const res = api.pinyin(source, { toneType: 'symbol' });
+            if (res && res !== ch && res !== source) return res;
+          } catch (e) {}
+        }
+        const entry = getCharEntry(ch);
+        return entry ? entry.py : '—';
+      }
+
+      function getCantoneseJyutpingSingle(ch) {
+        const api = getToJyutpingApi();
+        if (api) {
+          try {
+            const list = api.getJyutpingList(ch);
+            if (Array.isArray(list) && list[0] && list[0][1]) return String(list[0][1]);
+          } catch (e) {}
+        }
+        const entry = getCharEntry(ch);
+        return entry ? entry.jp : '—';
+      }
+
+      // Small post-pass overrides after whole-text pinyin-pro (simplified-first).
+      // Keep this list tiny; do not replace the engine.
+      const PINYIN_EXCEPTIONS = [
+        { forms: ['還錢', '还钱'], py: ['huán', 'qián'] },
+        { forms: ['還款', '还款'], py: ['huán', 'kuǎn'] },
+        { forms: ['還債', '还债'], py: ['huán', 'zhài'] },
+        { forms: ['行長', '行长'], py: ['háng', 'zhǎng'] }
+      ];
+
+      function applyPinyinExceptionOverrides(text, pyList) {
+        const chars = Array.from(text || '');
+        if (!pyList || pyList.length !== chars.length) return pyList;
+        const out = pyList.slice();
+        const occupied = new Array(chars.length).fill(false);
+        const simpChars = Array.from(toSimplified(text || ''));
+        const haystacks = [chars];
+        if (simpChars.length === chars.length) haystacks.push(simpChars);
+
+        const variants = [];
+        PINYIN_EXCEPTIONS.forEach((item) => {
+          (item.forms || []).forEach((form) => {
+            variants.push({ form: Array.from(form), py: item.py });
+          });
+        });
+        variants.sort((a, b) => b.form.length - a.form.length);
+
+        for (let v = 0; v < variants.length; v++) {
+          const form = variants[v].form;
+          const pys = variants[v].py;
+          const n = form.length;
+          if (!n || n !== pys.length) continue;
+          for (let h = 0; h < haystacks.length; h++) {
+            const hay = haystacks[h];
+            for (let i = 0; i + n <= chars.length; i++) {
+              let blocked = false;
+              for (let j = 0; j < n; j++) {
+                if (occupied[i + j]) { blocked = true; break; }
+              }
+              if (blocked) continue;
+              let match = true;
+              for (let j = 0; j < n; j++) {
+                if (hay[i + j] !== form[j]) { match = false; break; }
+              }
+              if (!match) continue;
+              for (let j = 0; j < n; j++) {
+                if (isHanzi(chars[i + j])) out[i + j] = pys[j];
+                occupied[i + j] = true;
+              }
+            }
+          }
+        }
+        return out;
+      }
+
+      function annotateMandarinPinyinForText(text) {
+        const chars = Array.from(text || '');
+        const api = getPinyinProApi();
+        let list = null;
+        if (api) {
+          try {
+            // pinyin-pro's word dictionary is simplified-first. Convert so
+            // 「銀行」is segmented as yín háng, not the default xíng.
+            const source = toSimplified(text || '');
+            const res = api.pinyin(source, { toneType: 'symbol', type: 'all' });
+            if (Array.isArray(res) && res.length === chars.length) {
+              list = res.map((item, i) => {
+                const ch = chars[i];
+                if (!isHanzi(ch)) return '';
+                if (item && item.isZh && item.pinyin) return item.pinyin;
+                const entry = getCharEntry(ch);
+                return entry ? entry.py : '—';
+              });
+            }
+          } catch (e) {}
+        }
+        if (!list) {
+          list = chars.map((ch) => {
+            if (!isHanzi(ch)) return '';
+            const entry = getCharEntry(ch);
+            return entry ? entry.py : '—';
+          });
+        }
+        return applyPinyinExceptionOverrides(text, list);
+      }
+
+
+      const JYUTPING_EXCEPTIONS = [
+        { forms: ['行長', '行长'], jp: ['hong4', 'zoeng2'] },
+        { forms: ['吃飯', '吃饭'], jp: ['hek3', 'faan6'] },
+        { forms: ['唔該', '唔该'], jp: ['m4', 'goi1'] },
+        { forms: ['點解', '点解'], jp: ['dim2', 'gaai2'] },
+        { forms: ['屋企'], jp: ['uk1', 'kei2'] },
+        { forms: ['點行', '点行'], jp: ['dim2', 'haang4'] },
+        { forms: ['多謝晒', '多谢晒'], jp: ['do1', 'ze6', 'saai3'] },
+        { forms: ['錢', '钱'], jp: ['cin4'] }
+      ];
+
+      function applyJyutpingExceptionOverrides(text, jpList) {
+        const chars = Array.from(text || '');
+        if (!jpList || jpList.length !== chars.length) return jpList;
+        const out = jpList.slice();
+        const occupied = new Array(chars.length).fill(false);
+        const simpChars = Array.from(toSimplified(text || ''));
+        const haystacks = [chars];
+        if (simpChars.length === chars.length) haystacks.push(simpChars);
+        const variants = [];
+        JYUTPING_EXCEPTIONS.forEach((item) => {
+          (item.forms || []).forEach((form) => {
+            variants.push({ form: Array.from(form), jp: item.jp });
+          });
+        });
+        variants.sort((a, b) => b.form.length - a.form.length);
+        for (let v = 0; v < variants.length; v++) {
+          const form = variants[v].form;
+          const jps = variants[v].jp;
+          const n = form.length;
+          if (!n || n !== jps.length) continue;
+          for (let h = 0; h < haystacks.length; h++) {
+            const hay = haystacks[h];
+            for (let i = 0; i + n <= chars.length; i++) {
+              let blocked = false;
+              for (let j = 0; j < n; j++) {
+                if (occupied[i + j]) { blocked = true; break; }
+              }
+              if (blocked) continue;
+              let match = true;
+              for (let j = 0; j < n; j++) {
+                if (hay[i + j] !== form[j]) { match = false; break; }
+              }
+              if (!match) continue;
+              for (let j = 0; j < n; j++) {
+                if (isHanzi(chars[i + j])) out[i + j] = jps[j];
+                occupied[i + j] = true;
+              }
+            }
+          }
+        }
+        return out;
+      }
+
+      function annotateJyutpingForText(text) {
+        const chars = Array.from(text || '');
+        const api = getToJyutpingApi();
+        if (api) {
+          try {
+            const list = api.getJyutpingList(text || '');
+            if (Array.isArray(list) && list.length === chars.length) {
+              const mapped = list.map((item, i) => {
+                const ch = chars[i];
+                if (!isHanzi(ch)) return '';
+                const jp = Array.isArray(item) ? item[1] : null;
+                if (jp) return String(jp);
+                const entry = getCharEntry(ch);
+                return entry ? entry.jp : '—';
+              });
+              return applyJyutpingExceptionOverrides(text, mapped);
+            }
+          } catch (e) {}
+        }
+        return applyJyutpingExceptionOverrides(text, chars.map((ch) => {
+          if (!isHanzi(ch)) return '';
+          const entry = getCharEntry(ch);
+          return entry ? entry.jp : '—';
+        }));
+      }
+
+      function getSelectedMandarinPinyin() {
+        if (selectedPinyin) return selectedPinyin;
+        return getMandarinPinyinSingle(selectedChar);
+      }
+
+      function detectMandarinTone(py) {
+        if (!py) return 5;
+        if (/[āēīōūǖ]/.test(py)) return 1;
+        if (/[áéíóúǘ]/.test(py)) return 2;
+        if (/[ǎěǐǒǔǚ]/.test(py)) return 3;
+        if (/[àèìòùǜ]/.test(py)) return 4;
+        return 5;
+      }
+
+      function detectCantoneseTone(jp) {
+        if (!jp) return 1;
+        const m = jp.match(/[1-6]/);
+        return m ? parseInt(m[0], 10) : 1;
+      }
+
+      /* =======================================================================
+         7. OPTIONAL ASYNC EXTERNAL ENGINE LOADER (NON-BLOCKING)
+         ======================================================================= */
+      function loadScriptAsync(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      function updateLibStatusNote(loadedNames) {
+        if (Array.isArray(loadedNames)) loadedEngineNames = loadedNames.slice();
+        refreshLibStatus();
+      }
+
+      function refreshLibStatus() {
+        const noteEl = document.getElementById('lib-status-note');
+        if (!noteEl) return;
+        const parts = (loadedEngineNames || []).slice();
+        if (ccCantoState === 'loading') parts.push('CC-Canto 載入中');
+        else if (ccCantoState === 'ready') parts.push('CC-Canto 已就緒');
+        else if (ccCantoState === 'error') parts.push('CC-Canto 載入失敗');
+        if (ccCedictState === 'loading') parts.push('CC-CEDICT 載入中');
+        else if (ccCedictState === 'ready') parts.push('CC-CEDICT 已就緒（2026-11-30 · CC BY-SA 4.0 · MDBG）');
+        else if (ccCedictState === 'error') parts.push('CC-CEDICT 載入失敗');
+        noteEl.textContent = parts.length ? ('已啟用擴充引擎：' + parts.join(' · ')) : noteEl.textContent;
+      }
+
+      function startDictionaryLoads() {
+        ensureCcCanto().then(() => refreshLibStatus());
+        ensureCcCedict().then(() => refreshLibStatus());
+      }
+
+      async function loadScriptWithFallback(urls, isReady) {
+        for (let i = 0; i < urls.length; i++) {
+          try {
+            await loadScriptAsync(urls[i]);
+            if (!isReady || isReady()) return true;
+          } catch (e) {}
+        }
+        return false;
+      }
+
+      function refreshAnnotationsAfterEngine() {
+        renderAnnotatedReader();
+        inspectHanziInCurrentText(selectedCharIndex, selectedChar);
+      }
+
+      function initOptionalEngines() {
+        const loadedNames = loadedEngineNames;
+
+        loadScriptAsync('https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js')
+          .then(() => {
+            if (getPinyinProApi()) {
+              loadedNames.push('pinyin-pro');
+              updateLibStatusNote(loadedNames);
+              refreshAnnotationsAfterEngine();
+            }
+          })
+          .catch(() => {});
+
+        // Official docs suggest https://unpkg.com/to-jyutping@3.1.1, but that
+        // URL currently redirects to dist/index.cjs (CommonJS) and cannot run
+        // on this non-module page. Use the pinned 3.1.1 browser UMD on unpkg,
+        // then jsDelivr as fallback.
+        loadScriptWithFallback([
+          'https://unpkg.com/to-jyutping@3.1.1/dist/index.js',
+          'https://cdn.jsdelivr.net/npm/to-jyutping@3.1.1/dist/index.js'
+        ], () => !!getToJyutpingApi())
+          .then((ok) => {
+            if (ok) {
+              loadedNames.push('to-jyutping 3.1.1');
+              updateLibStatusNote(loadedNames);
+              refreshAnnotationsAfterEngine();
+            }
+          });
+
+        loadScriptAsync('https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js')
+          .then(() => {
+            if (window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+              openccT2S = window.OpenCC.Converter({ from: 'hk', to: 'cn' });
+              openccS2T = window.OpenCC.Converter({ from: 'cn', to: 'hk' });
+              loadedNames.push('OpenCC');
+              updateLibStatusNote(loadedNames);
+              refreshAnnotationsAfterEngine();
+            }
+          })
+          .catch(() => {});
+
+        loadScriptAsync('https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js')
+          .then(() => {
+            if (window.HanziWriter) {
+              loadedNames.push('HanziWriter 筆順');
+              updateLibStatusNote(loadedNames);
+              renderStrokeWriter();
+            }
+          })
+          .catch(() => {});
+      }
+
+      /* =======================================================================
+         8. MANDARIN PHONICS PARSER (21 INITIALS + 16 WHOLE SYLLABLES)
+         ======================================================================= */
+      const WHOLE_SYLLABLES = new Set([
+        'zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si',
+        'yi', 'wu', 'yu', 'ye', 'yue', 'yuan', 'yin', 'yun', 'ying'
+      ]);
+
+      const TONE_STRIP = {
+        'ā': 'a', 'á': 'a', 'ǎ': 'a', 'à': 'a',
+        'ē': 'e', 'é': 'e', 'ě': 'e', 'è': 'e',
+        'ī': 'i', 'í': 'i', 'ǐ': 'i', 'ì': 'i',
+        'ō': 'o', 'ó': 'o', 'ǒ': 'o', 'ò': 'o',
+        'ū': 'u', 'ú': 'u', 'ǔ': 'u', 'ù': 'u',
+        'ǖ': 'ü', 'ǘ': 'ü', 'ǚ': 'ü', 'ǜ': 'ü'
+      };
+
+      const INITIAL_MP3_MAP = {
+        'b': 'bo1', 'p': 'po1', 'm': 'mo1', 'f': 'fo1',
+        'd': 'de1', 't': 'te1', 'n': 'ne1', 'l': 'le1',
+        'g': 'ge1', 'k': 'ke1', 'h': 'he1',
+        'j': 'ji1', 'q': 'qi1', 'x': 'xi1',
+        'zh': 'zhi1', 'ch': 'chi1', 'sh': 'shi1', 'r': 'ri1',
+        'z': 'zi1', 'c': 'ci1', 's': 'si1'
+      };
+
+      const FINAL_MP3_BASE_MAP = {
+        'a': 'a', 'e': 'e', 'i': 'yi', 'u': 'wu', 'ü': 'yu',
+        'ai': 'ai', 'ei': 'ei', 'ui': 'wei', 'ao': 'ao', 'ou': 'ou', 'iu': 'you',
+        'ie': 'ye', 'üe': 'yue', 'er': 'er',
+        'an': 'an', 'en': 'en', 'in': 'yin', 'un': 'wen', 'ün': 'yun',
+        'ang': 'ang', 'ing': 'ying',
+        'ia': 'ya', 'iao': 'yao', 'ian': 'yan', 'iang': 'yang', 'iong': 'yong',
+        'ua': 'wa', 'uo': 'wo', 'uai': 'wai', 'uan': 'wan', 'uang': 'wang',
+        'üan': 'yuan'
+      };
+
+      /* Local human recordings for finals missing/wrong on CDN (o/eng/ong). */
+      const LOCAL_HUMAN_FINAL_BASES = { o: true, eng: true, ong: true };
+      function localFinalMp3Path(finalBase, toneNum) {
+        if (!LOCAL_HUMAN_FINAL_BASES[finalBase]) return '';
+        const t = (toneNum >= 1 && toneNum <= 4) ? toneNum : 0;
+        if (!t) return '';
+        return 'audio/' + finalBase + t + '.mp3';
+      }
+
+      const INITIAL_TTS_MAP = {
+        'zh': '知', 'ch': '吃', 'sh': '诗',
+        'b': '波', 'p': '坡', 'm': '摸', 'f': '佛',
+        'd': '得', 't': '特', 'n': '讷', 'l': '勒',
+        'g': '哥', 'k': '科', 'h': '喝',
+        'j': '基', 'q': '欺', 'x': '希',
+        'r': '日', 'z': '资', 'c': '疵', 's': '思'
+      };
+
+      const FINAL_TTS_MAP = {
+        'a': ['阿', '啊', '啊', '啊'],
+        'o': ['ō', 'ó', 'ǒ', 'ò'],
+        'e': ['鹅', '鹅', '恶', '饿'],
+        'i': ['衣', '移', '椅', '意'],
+        'u': ['乌', '无', '五', '物'],
+        'ü': ['迂', '鱼', '雨', '玉'],
+        'ai': ['哀', '癌', '矮', '爱'],
+        'ei': ['诶', '诶', '诶', '诶'],
+        'ui': ['威', '围', '伟', '位'],
+        'ao': ['凹', '熬', '袄', '奥'],
+        'ou': ['欧', '偶', '偶', '沤'],
+        'iu': ['优', '游', '友', '又'],
+        'ie': ['耶', '爷', '也', '夜'],
+        'üe': ['约', '月', '月', '月'],
+        'er': ['儿', '儿', '耳', '二'],
+        'an': ['安', '安', '俺', '岸'],
+        'en': ['恩', '恩', '恩', '摁'],
+        'in': ['音', '银', '引', '印'],
+        'un': ['温', '文', '稳', '问'],
+        'ün': ['晕', '云', '允', '运'],
+        'ang': ['肮', '昂', '昂', '盎'],
+        'eng': ['ēng', 'éng', 'ěng', 'èng'],
+        'ing': ['英', '迎', '影', '硬'],
+        'ong': ['ōng', 'óng', 'ǒng', 'òng'],
+        'ia': ['呀', '牙', '哑', '亚'],
+        'iao': ['腰', '摇', '咬', '要'],
+        'ian': ['烟', '言', '眼', '艳'],
+        'iang': ['央', '阳', '养', '样'],
+        'iong': ['拥', '永', '永', '用'],
+        'ua': ['蛙', '娃', '瓦', '袜'],
+        'uo': ['窝', '我', '我', '卧'],
+        'uai': ['歪', '歪', '崴', '外'],
+        'uan': ['弯', '完', '碗', '万'],
+        'uang': ['汪', '王', '网', '望'],
+        'üan': ['冤', '元', '远', '院']
+      };
+
+      function stripTones(str) {
+        return Array.from(str).map((c) => TONE_STRIP[c] || c).join('');
+      }
+
+      function syllableToMp3Name(py) {
+        if (!py || py === '—') return '';
+        const clean = py.trim().toLowerCase();
+        const tone = detectMandarinTone(clean);
+        const base = stripTones(clean).replace(/ü/g, 'v');
+        const toneNum = (tone >= 1 && tone <= 4) ? tone : 1;
+        return base + toneNum;
+      }
+
+      function parseMandarinPinyin(py, ch) {
+        if (!py || py === '—') {
+          return {
+            initial: '', finalDisplay: '', finalBase: '', tone: 1,
+            initialTTS: '', finalTTS: '', initialMp3: '', finalMp3: '', wordMp3: '', isWhole: false
+          };
+        }
+        const clean = py.trim().toLowerCase();
+        const tone = detectMandarinTone(clean);
+        const toneNum = (tone >= 1 && tone <= 4) ? tone : 1;
+        const base = stripTones(clean);
+        const wordMp3 = syllableToMp3Name(clean);
+
+        if (WHOLE_SYLLABLES.has(base)) {
+          return {
+            initial: '',
+            finalDisplay: clean,
+            finalBase: base,
+            tone,
+            initialTTS: '',
+            finalTTS: ch || '',
+            initialMp3: '',
+            finalMp3: wordMp3,
+            wordMp3,
+            isWhole: true
+          };
+        }
+
+        let initial = '';
+        const two = clean.slice(0, 2);
+        const one = clean.slice(0, 1);
+        if (two === 'zh' || two === 'ch' || two === 'sh') {
+          initial = two;
+        } else if (INITIAL_TTS_MAP[one]) {
+          initial = one;
+        }
+
+        const finalDisplay = clean.slice(initial.length);
+        let finalBase = stripTones(finalDisplay);
+
+        if (initial === 'j' || initial === 'q' || initial === 'x') {
+          if (finalBase === 'u') finalBase = 'ü';
+          else if (finalBase === 'ue') finalBase = 'üe';
+          else if (finalBase === 'uan') finalBase = 'üan';
+          else if (finalBase === 'un') finalBase = 'ün';
+        }
+
+        const toneIdx = (tone >= 1 && tone <= 4) ? tone - 1 : 0;
+        const localFinalMp3 = localFinalMp3Path(finalBase, toneNum);
+        const useLocalFinal = !!localFinalMp3;
+        /* useSystemFinal: prefer local human MP3; only used as latin-TTS fallback flag after local fail. */
+        const useSystemFinal = false;
+        const finalMp3Base = (!useLocalFinal && FINAL_MP3_BASE_MAP[finalBase]) || '';
+        const finalMp3 = useLocalFinal ? localFinalMp3 : (finalMp3Base ? (finalMp3Base + toneNum) : wordMp3);
+        const latinFinal = useLocalFinal
+          ? (FINAL_TTS_MAP[finalBase] ? FINAL_TTS_MAP[finalBase][toneIdx] : finalBase)
+          : '';
+
+        if (!initial) {
+          return {
+            initial: '',
+            finalDisplay: clean,
+            finalBase: base,
+            tone,
+            initialTTS: '',
+            finalTTS: useLocalFinal ? latinFinal : (FINAL_TTS_MAP[finalBase] ? FINAL_TTS_MAP[finalBase][toneIdx] : (ch || '')),
+            initialMp3: '',
+            finalMp3: useLocalFinal ? localFinalMp3 : wordMp3,
+            wordMp3,
+            isWhole: false,
+            useSystemFinal: false,
+            useLocalFinal: useLocalFinal
+          };
+        }
+
+        const finalArr = FINAL_TTS_MAP[finalBase];
+        return {
+          initial,
+          finalDisplay,
+          finalBase,
+          tone,
+          initialTTS: INITIAL_TTS_MAP[initial] || '',
+          finalTTS: useLocalFinal ? latinFinal : (finalArr ? finalArr[toneIdx] : ''),
+          initialMp3: INITIAL_MP3_MAP[initial] || '',
+          finalMp3,
+          wordMp3,
+          isWhole: false,
+          useSystemFinal: false,
+          useLocalFinal: useLocalFinal
+        };
+      }
+
+      /* =======================================================================
+         9. HYBRID HUMAN STUDIO MP3 + WEB SPEECH FALLBACK (0.5s PAUSE)
+         ======================================================================= */
+      const PINYIN_MP3_CDN = 'https://cdn.jsdelivr.net/gh/davinfifield/mp3-chinese-pinyin-sound@master/mp3/';
+      const audioCache = {};
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.onvoiceschanged = () => {
+            try { window.speechSynthesis.getVoices(); } catch (e) {}
+          };
+        } catch (e) {}
+      }
+
+      function getPhonicsSpeed() {
+        const el = document.getElementById('phonics-rate-slider');
+        const v = el ? parseFloat(el.value) : 0.90;
+        return Number.isFinite(v) ? Math.min(1.10, Math.max(0.65, v)) : 0.90;
+      }
+
+      function updatePhonicsRateLabel() {
+        const badge = document.getElementById('phonics-rate-val');
+        if (badge) badge.textContent = getPhonicsSpeed().toFixed(2) + 'x';
+      }
+
+      function setAudioSourceBadge(isHumanMp3) {
+        const el = document.getElementById('phonics-source-badge');
+        if (!el) return;
+        el.textContent = isHumanMp3
+          ? uiText('audioHuman', '🎙️ 真人錄音')
+          : uiText('audioSystem', '🔊 系統語音');
+      }
+
+      function clearPhonicsTimers() {
+        phonicsTimers.forEach((id) => clearTimeout(id));
+        phonicsTimers = [];
+      }
+
+      function scheduleTimer(fn, ms) {
+        const id = setTimeout(() => {
+          phonicsTimers = phonicsTimers.filter((t) => t !== id);
+          fn();
+        }, ms);
+        phonicsTimers.push(id);
+        return id;
+      }
+
+      function waitPause(ms, seqId) {
+        return new Promise((resolve) => {
+          if (seqId !== phonicsSeqId) { resolve(false); return; }
+          scheduleTimer(() => resolve(seqId === phonicsSeqId), ms);
+        });
+      }
+
+      function setPhonicsActiveStep(stepName) {
+        ['initial', 'final', 'char'].forEach((s) => {
+          const el = document.getElementById('step-card-' + s);
+          if (el) el.classList.toggle('active', s === stepName);
+        });
+      }
+
+      function stopPhonicsSequence() {
+        phonicsSeqId++;
+        clearPhonicsTimers();
+        if (activeAudioEl) {
+          try {
+            activeAudioEl.pause();
+            activeAudioEl.currentTime = 0;
+          } catch (e) {}
+          activeAudioEl = null;
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        setPhonicsActiveStep(null);
+      }
+
+      function collectVoices() {
+        if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+          return [];
+        }
+        const list = window.speechSynthesis.getVoices() || [];
+        if (list.length) cachedVoices = list;
+        return list;
+      }
+
+      function ensureVoicesReady() {
+        const now = collectVoices();
+        if (now.length) return Promise.resolve(now);
+        if (voicesReadyPromise) return voicesReadyPromise;
+        if (!('speechSynthesis' in window)) return Promise.resolve([]);
+        voicesReadyPromise = new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            resolve(collectVoices());
+          };
+          try {
+            if (typeof window.speechSynthesis.addEventListener === 'function') {
+              window.speechSynthesis.addEventListener('voiceschanged', finish, { once: true });
+            } else {
+              window.speechSynthesis.onvoiceschanged = finish;
+            }
+          } catch (e) {}
+          setTimeout(finish, 1200);
+        });
+        return voicesReadyPromise;
+      }
+
+      function isCantoneseLangCode(langCode) {
+        const t = String(langCode || '').toLowerCase().replace(/_/g, '-');
+        return t === 'zh-hk' || t === 'zh-yue' || t === 'yue' || t.startsWith('yue-');
+      }
+
+      function isCantoneseVoice(voice) {
+        if (!voice) return false;
+        const lang = String(voice.lang || '').toLowerCase().replace(/_/g, '-');
+        const name = String(voice.name || '');
+        if (lang === 'zh-hk' || lang === 'zh-yue' || lang === 'yue' || lang.startsWith('yue-') || lang.startsWith('zh-hk')) {
+          return true;
+        }
+        if (/(cantonese|\byue\b|粵語|粤语)/i.test(name)) return true;
+        return false;
+      }
+
+      function pickBestVoice(langCode) {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = collectVoices();
+        const target = String(langCode || '').toLowerCase().replace(/_/g, '-');
+        if (isCantoneseLangCode(target)) {
+          return voices.find(isCantoneseVoice) || null;
+        }
+        const exact = voices.find((v) => v.lang && v.lang.toLowerCase().replace(/_/g, '-') === target);
+        if (exact) return exact;
+        return voices.find((v) => v.lang && /zh[-_](cn|hans|sg)/i.test(v.lang))
+          || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('zh') && !isCantoneseVoice(v))
+          || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('zh'))
+          || null;
+      }
+
+      function notifyNoCantoneseVoice() {
+        const dict = I18N[uiLang] || I18N.hk;
+        showToast(dict.noCantoneseVoice || I18N.hk.noCantoneseVoice, 'warn');
+      }
+
+      async function resolveCantoneseVoice() {
+        if (!('speechSynthesis' in window)) return { ok: false, reason: 'unsupported' };
+        await ensureVoicesReady();
+        const voice = pickBestVoice('zh-HK');
+        if (voice && isCantoneseVoice(voice)) return { ok: true, voice: voice };
+        return { ok: false, reason: 'no-cantonese-voice' };
+      }
+
+      function speakTextPromise(text, langCode, rate, minHoldMs, seqId) {
+        return new Promise((resolve) => {
+          if (!text || seqId !== phonicsSeqId) { resolve(false); return; }
+          if (!('speechSynthesis' in window)) {
+            showToast('此瀏覽器不支援語音合成', 'warn');
+            resolve(false);
+            return;
+          }
+
+          const startUtterance = (forcedVoice, requireVoice) => {
+            if (seqId !== phonicsSeqId) { resolve(false); return; }
+            if (requireVoice && !forcedVoice) {
+              notifyNoCantoneseVoice();
+              resolve(false);
+              return;
+            }
+            try {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance(text);
+              utter.lang = langCode;
+              utter.rate = rate;
+              if (forcedVoice) utter.voice = forcedVoice;
+              else {
+                const voice = pickBestVoice(langCode);
+                if (voice) utter.voice = voice;
+              }
+              activeUtterance = utter;
+
+              const startedAt = Date.now();
+              let settled = false;
+              const done = () => {
+                if (settled) return;
+                settled = true;
+                const elapsed = Date.now() - startedAt;
+                const rem = Math.max(0, (minHoldMs || 0) - elapsed);
+                if (rem > 0) {
+                  scheduleTimer(() => resolve(seqId === phonicsSeqId), rem);
+                } else {
+                  resolve(seqId === phonicsSeqId);
+                }
+              };
+              utter.onend = done;
+              utter.onerror = done;
+              scheduleTimer(done, 2600);
+              window.speechSynthesis.speak(utter);
+            } catch (e) {
+              resolve(false);
+            }
+          };
+
+          if (isCantoneseLangCode(langCode)) {
+            resolveCantoneseVoice().then((resolved) => {
+              if (!resolved || !resolved.ok) {
+                notifyNoCantoneseVoice();
+                resolve(false);
+                return;
+              }
+              startUtterance(resolved.voice, true);
+            });
+            return;
+          }
+
+          startUtterance(null, false);
+        });
+      }
+
+
+      function isLocalFinalMp3Path(mp3Name) {
+        return typeof mp3Name === 'string' && /^audio\/(o|eng|ong)[1-4]\.mp3$/.test(mp3Name);
+      }
+
+      function playLocalMp3Promise(mp3Path, playbackRate, seqId) {
+        return new Promise((resolve) => {
+          if (!mp3Path || seqId !== phonicsSeqId) { resolve(false); return; }
+          try {
+            const url = mp3Path;
+            let audio = audioCache[mp3Path];
+            if (!audio) {
+              audio = new Audio(url);
+              audio.preload = 'auto';
+              audioCache[mp3Path] = audio;
+            }
+            activeAudioEl = audio;
+            audio.currentTime = 0;
+            audio.playbackRate = playbackRate;
+
+            let settled = false;
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              audio.onended = null;
+              audio.onerror = null;
+              if (activeAudioEl === audio) activeAudioEl = null;
+              resolve(ok && seqId === phonicsSeqId);
+            };
+
+            audio.onended = () => finish(true);
+            audio.onerror = () => finish(false);
+            scheduleTimer(() => finish(false), 3200);
+
+            const p = audio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => setAudioSourceBadge(true)).catch(() => finish(false));
+            }
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function playHumanMp3Promise(mp3Name, playbackRate, seqId) {
+        return new Promise((resolve) => {
+          if (!mp3Name || seqId !== phonicsSeqId) { resolve(false); return; }
+          if (isLocalFinalMp3Path(mp3Name) || String(mp3Name).indexOf('audio/') === 0) {
+            /* Never send local finals to CDN. */
+            resolve(false);
+            return;
+          }
+          try {
+            const url = PINYIN_MP3_CDN + encodeURIComponent(mp3Name) + '.mp3';
+            let audio = audioCache[mp3Name];
+            if (!audio) {
+              audio = new Audio(url);
+              audio.preload = 'auto';
+              audioCache[mp3Name] = audio;
+            }
+            activeAudioEl = audio;
+            audio.currentTime = 0;
+            audio.playbackRate = playbackRate;
+
+            let settled = false;
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              audio.onended = null;
+              audio.onerror = null;
+              if (activeAudioEl === audio) activeAudioEl = null;
+              resolve(ok && seqId === phonicsSeqId);
+            };
+
+            audio.onended = () => finish(true);
+            audio.onerror = () => finish(false);
+            scheduleTimer(() => finish(false), 3200);
+
+            const p = audio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => setAudioSourceBadge(true)).catch(() => finish(false));
+            }
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function isLatinFinalToken(text) {
+        return /^(ōng|óng|ǒng|òng|ong|ēng|éng|ěng|èng|eng|[oōóǒò])$/i.test(String(text || '').trim());
+      }
+
+      function speakLatinFinalPromise(text, playbackRate, seqId) {
+        return new Promise((resolve) => {
+          if (!text || seqId !== phonicsSeqId) { resolve(false); return; }
+          if (!('speechSynthesis' in window)) { resolve(false); return; }
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(String(text));
+            utter.lang = 'en-US';
+            utter.rate = Math.max(0.7, Math.min(1.0, playbackRate || 0.9));
+            const voices = collectVoices();
+            const en = voices.find((v) => v.lang && /^en(-|_)/i.test(v.lang));
+            if (en) utter.voice = en;
+            activeUtterance = utter;
+            let settled = false;
+            const done = (ok) => {
+              if (settled) return;
+              settled = true;
+              resolve(!!ok && seqId === phonicsSeqId);
+            };
+            utter.onend = () => done(true);
+            utter.onerror = () => done(false);
+            scheduleTimer(() => done(true), 1800);
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      async function playPinyinUnit(mp3Name, fallbackText, playbackRate, seqId, asLatinFinal) {
+        /* Local o/eng/ong human finals: relative path, never CDN; latin TTS only on failure. */
+        if (isLocalFinalMp3Path(mp3Name)) {
+          const playedLocal = await playLocalMp3Promise(mp3Name, playbackRate, seqId);
+          if (playedLocal) return true;
+          if (seqId !== phonicsSeqId) return false;
+          setAudioSourceBadge(false);
+          const latinText = isLatinFinalToken(fallbackText) ? fallbackText : fallbackText;
+          return speakLatinFinalPromise(latinText || fallbackText, playbackRate, seqId);
+        }
+        const latin = asLatinFinal || isLatinFinalToken(fallbackText);
+        if (latin) {
+          setAudioSourceBadge(false);
+          return speakLatinFinalPromise(fallbackText, playbackRate, seqId);
+        }
+        if (mp3Name) {
+          const playedHuman = await playHumanMp3Promise(mp3Name, playbackRate, seqId);
+          if (playedHuman) return true;
+          if (seqId !== phonicsSeqId) return false;
+        }
+        setAudioSourceBadge(false);
+        const ttsRate = Math.max(0.45, Math.min(0.85, playbackRate * 0.65));
+        return speakTextPromise(fallbackText, 'zh-CN', ttsRate, 600, seqId);
+      }
+
+      async function playPhonicsBlend() {
+        if (!selectedChar) return;
+        stopPhonicsSequence();
+        const mySeq = ++phonicsSeqId;
+        const py = getSelectedMandarinPinyin();
+        const parsed = parseMandarinPinyin(py, selectedChar);
+        const statusEl = document.getElementById('phonics-status');
+        const speed = getPhonicsSpeed();
+
+        if (!parsed.finalDisplay) {
+          setPhonicsActiveStep('char');
+          if (statusEl) statusEl.textContent = '暫無拼音拆解，直接朗讀：' + selectedChar;
+          await playPinyinUnit(parsed.wordMp3, selectedChar, speed, mySeq);
+          return;
+        }
+
+        if (parsed.isWhole) {
+          setPhonicsActiveStep('char');
+          if (statusEl) statusEl.textContent = `整體認讀音節，直接朗讀：${selectedChar} (${py})`;
+          await playPinyinUnit(parsed.wordMp3, selectedChar, speed, mySeq);
+          if (mySeq !== phonicsSeqId) return;
+          if (statusEl) statusEl.textContent = `朗讀完成：${selectedChar} (${py})（整體認讀音節）✓`;
+          return;
+        }
+
+        if (parsed.initial) {
+          setPhonicsActiveStep('initial');
+          const okA = await playPinyinUnit(parsed.initialMp3, parsed.initialTTS || parsed.initial, speed, mySeq);
+          if (!okA) return;
+
+          const okPause1 = await waitPause(250, mySeq);
+          if (!okPause1) return;
+        }
+
+        setPhonicsActiveStep('final');
+        const okB = await playPinyinUnit(parsed.finalMp3, parsed.finalTTS || selectedChar, speed, mySeq, parsed.useSystemFinal);
+        if (!okB) return;
+
+        const okPause2 = await waitPause(250, mySeq);
+        if (!okPause2) return;
+
+        setPhonicsActiveStep('char');
+        await playPinyinUnit(parsed.wordMp3, selectedChar, Math.min(1.0, speed + 0.05), mySeq);
+      }
+
+      async function playPhonicsPart(part) {
+        if (!selectedChar) return;
+        stopPhonicsSequence();
+        const mySeq = ++phonicsSeqId;
+        const py = getSelectedMandarinPinyin();
+        const parsed = parseMandarinPinyin(py, selectedChar);
+        const statusEl = document.getElementById('phonics-status');
+        const speed = getPhonicsSpeed();
+
+        if (part === 'initial') {
+          if (parsed.isWhole) {
+            setPhonicsActiveStep('char');
+            if (statusEl) statusEl.textContent = `整體認讀音節，直接朗讀：${selectedChar} (${py})`;
+            await playPinyinUnit(parsed.wordMp3, selectedChar, speed, mySeq);
+          } else if (parsed.initial) {
+            setPhonicsActiveStep('initial');
+            if (statusEl) statusEl.textContent = `試聽聲母：${parsed.initial}`;
+            await playPinyinUnit(parsed.initialMp3, parsed.initialTTS || parsed.initial, speed, mySeq);
+          } else {
+            if (statusEl) statusEl.textContent = '此字為零聲母，請點擊韻母或整字試聽';
+          }
+        } else if (part === 'final') {
+          if (parsed.isWhole) {
+            setPhonicsActiveStep('char');
+            if (statusEl) statusEl.textContent = `整體認讀音節，直接朗讀：${selectedChar} (${py})`;
+            await playPinyinUnit(parsed.wordMp3, selectedChar, speed, mySeq);
+          } else {
+            setPhonicsActiveStep('final');
+            if (statusEl) statusEl.textContent = `試聽韻母：${parsed.finalDisplay || py}`;
+            await playPinyinUnit(parsed.finalMp3, parsed.finalTTS || selectedChar, speed, mySeq, parsed.useSystemFinal);
+          }
+        } else {
+          setPhonicsActiveStep('char');
+          if (statusEl) statusEl.textContent = `試聽整字：${selectedChar} (${py})`;
+          await playPinyinUnit(parsed.wordMp3, selectedChar, Math.min(1.0, speed + 0.05), mySeq);
+        }
+      }
+
+      async function speakSingleChar(langCode) {
+        if (!selectedChar) return;
+        stopPhonicsSequence();
+        const mySeq = ++phonicsSeqId;
+        if (langCode === 'zh-CN') {
+          const py = getSelectedMandarinPinyin();
+          const wordMp3 = syllableToMp3Name(py);
+          await playPinyinUnit(wordMp3, selectedChar, 0.95, mySeq);
+        } else if (isCantoneseLangCode(langCode)) {
+          const resolved = await resolveCantoneseVoice();
+          if (!resolved.ok) {
+            notifyNoCantoneseVoice();
+            return;
+          }
+          await speakTextPromise(selectedChar, langCode, 0.80, 350, mySeq);
+        } else {
+          await speakTextPromise(selectedChar, langCode, 0.80, 350, mySeq);
+        }
+      }
+
+      async function speakFullText(langCode) {
+        const ta = document.getElementById('main-textarea');
+        const text = ta ? ta.value.trim() : '';
+        if (!text) {
+          showToast('請先輸入文字再朗讀', 'warn');
+          return;
+        }
+        if (!('speechSynthesis' in window)) {
+          showToast('此瀏覽器不支援語音朗讀', 'warn');
+          return;
+        }
+        stopPhonicsSequence();
+        const rateEl = document.getElementById('full-tts-rate');
+        const rate = rateEl ? parseFloat(rateEl.value) || 0.85 : 0.85;
+
+        let forcedVoice = null;
+        if (isCantoneseLangCode(langCode)) {
+          const resolved = await resolveCantoneseVoice();
+          if (!resolved.ok) {
+            notifyNoCantoneseVoice();
+            return;
+          }
+          forcedVoice = resolved.voice;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = langCode;
+          utter.rate = rate;
+          if (forcedVoice) {
+            utter.voice = forcedVoice;
+          } else {
+            const voice = pickBestVoice(langCode);
+            if (voice) utter.voice = voice;
+          }
+          activeUtterance = utter;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          showToast('語音朗讀啟動失敗', 'warn');
+        }
+      }
+
+      /* =======================================================================
+         10. TRADITIONAL / SIMPLIFIED STROKE ORDER (HANZI WRITER + MI-ZI-GE)
+         ======================================================================= */
+      function getActiveStrokeChar() {
+        const entry = getCharEntry(selectedChar);
+        const trad = entry ? entry.trad : toTraditional(selectedChar);
+        const simp = entry ? entry.simp : toSimplified(selectedChar);
+        return strokeScriptMode === 'simp' ? simp : trad;
+      }
+
+      function switchStrokeScript(mode) {
+        strokeScriptMode = mode;
+        const tradBtn = document.getElementById('stroke-tab-trad');
+        const simpBtn = document.getElementById('stroke-tab-simp');
+        if (tradBtn) tradBtn.classList.toggle('active', mode === 'trad');
+        if (simpBtn) simpBtn.classList.toggle('active', mode === 'simp');
+        renderStrokeWriter();
+      }
+
+      function getStrokeGridSize() {
+        if (window.innerWidth < 960) {
+          return Math.max(200, Math.min(280, Math.floor((window.innerWidth || 390) * 0.72)));
+        }
+        return 132;
+      }
+
+      function renderStrokeWriter() {
+        const box = document.getElementById('stroke-writer-box');
+        const hintEl = document.getElementById('stroke-quiz-hint');
+        if (!box) return;
+        if (hintEl) hintEl.textContent = '';
+        setStrokeMissing(false);
+
+        const targetChar = getActiveStrokeChar();
+        box.innerHTML = '';
+        hanziWriterInstance = null;
+        const size = getStrokeGridSize();
+        box.style.width = size + 'px';
+        box.style.height = size + 'px';
+
+        if (!window.HanziWriter) {
+          const span = document.createElement('span');
+          span.id = 'insp-char-display';
+          span.className = 'stroke-fallback-glyph';
+          span.textContent = targetChar;
+          box.appendChild(span);
+          return;
+        }
+
+        try {
+          hanziWriterInstance = window.HanziWriter.create(box, targetChar, {
+            width: size,
+            height: size,
+            padding: 8,
+            showOutline: true,
+            strokeAnimationSpeed: 1.1,
+            delayBetweenStrokes: 260,
+            strokeColor: '#1E293B',
+            radicalColor: '#1B5E52',
+            outlineColor: '#D6CFC2',
+            drawingColor: '#B91C1C',
+            drawingWidth: 16,
+            onLoadCharDataError: () => {
+              box.innerHTML = `<span class="stroke-fallback-glyph">${targetChar}</span>`;
+              hanziWriterInstance = null;
+              setStrokeMissing(true);
+            }
+          });
+        } catch (e) {
+          box.innerHTML = `<span class="stroke-fallback-glyph">${targetChar}</span>`;
+          hanziWriterInstance = null;
+          setStrokeMissing(true);
+        }
+      }
+
+      function animateStrokes() {
+        const hintEl = document.getElementById('stroke-quiz-hint');
+        if (!hanziWriterInstance) {
+          showToast('筆順動畫引擎載入中或此字暫無筆順數據', 'gold');
+          return;
+        }
+        if (hintEl) hintEl.textContent = '正在播放筆順動畫...';
+        hanziWriterInstance.animateCharacter({
+          onComplete: () => {
+            if (hintEl) hintEl.textContent = '筆順播放完成 ✓';
+          }
+        });
+      }
+
+      function startStrokeQuiz() {
+        const hintEl = document.getElementById('stroke-quiz-hint');
+        if (!hanziWriterInstance) {
+          showToast('筆順練習引擎載入中或此字暫無筆順數據', 'gold');
+          return;
+        }
+        if (hintEl) hintEl.textContent = '請在米字格內依筆順書寫';
+        hanziWriterInstance.quiz({
+          onMistake: () => {
+            if (hintEl) hintEl.textContent = '筆畫方向或順序有誤，請再試一次';
+          },
+          onCorrectStroke: (data) => {
+            if (hintEl) hintEl.textContent = `正確！剩餘 ${data.strokesRemaining} 畫`;
+          },
+          onComplete: () => {
+            if (hintEl) hintEl.textContent = '太棒了！全部筆畫書寫完成 🎉';
+            showToast('筆順練習完成！');
+          }
+        });
+      }
+
+      function resetStrokeWriter() {
+        renderStrokeWriter();
+      }
+
+      /* =======================================================================
+         11. RENDER ANNOTATED READER & INSPECTOR
+         ======================================================================= */
+      function renderAnnotatedReader() {
+        const textarea = document.getElementById('main-textarea');
+        const output = document.getElementById('annotated-output');
+        if (!textarea || !output) return;
+
+        const text = textarea.value || '';
+        const toneColor = Boolean(document.getElementById('toggle-tone-color')?.checked);
+
+        output.className = 'annotated-flow size-' + fontSizeMode;
+        output.innerHTML = '';
+
+        if (!text.trim()) {
+          const empty = document.createElement('div');
+          empty.style.color = 'var(--ink-faint)';
+          empty.style.fontSize = '14px';
+          empty.textContent = '請在上方文字框輸入中文，此處將即時產生雙語拼音標註。';
+          output.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        const chars = Array.from(text);
+        const pyList = annotateMandarinPinyinForText(text);
+        const jpList = annotateJyutpingForText(text);
+
+        chars.forEach((ch, i) => {
+          if (ch === '\n') {
+            const br = document.createElement('div');
+            br.className = 'line-break';
+            frag.appendChild(br);
+            return;
+          }
+
+          if (!isHanzi(ch)) {
+            const span = document.createElement('span');
+            span.className = 'punct-glyph';
+            span.textContent = ch;
+            frag.appendChild(span);
+            return;
+          }
+
+          const py = pyList[i] || getMandarinPinyinSingle(ch);
+          const jp = jpList[i] || getCantoneseJyutpingSingle(ch);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const selectedHere = selectedCharIndex >= 0
+            ? (i === selectedCharIndex)
+            : (ch === selectedChar);
+          btn.className = 'char-btn' + (selectedHere ? ' selected' : '');
+          btn.dataset.char = ch;
+          btn.dataset.index = String(i);
+          btn.onclick = () => inspectCharacter(ch, { py: py, jp: jp, index: i, openDrawer: true });
+
+          const ruby = document.createElement('ruby');
+          const glyph = document.createElement('span');
+          glyph.className = 'hanzi-glyph';
+          glyph.textContent = ch;
+
+          const rt = document.createElement('rt');
+
+          if (displayMode === 'both' || displayMode === 'py') {
+            const pySpan = document.createElement('span');
+            pySpan.className = 'rt-py' + (toneColor ? ' tone-' + detectMandarinTone(py) : '');
+            pySpan.textContent = py;
+            rt.appendChild(pySpan);
+          }
+
+          if (displayMode === 'both' || displayMode === 'jp') {
+            const jpSpan = document.createElement('span');
+            jpSpan.className = 'rt-jp' + (toneColor ? ' tone-' + detectCantoneseTone(jp) : '');
+            jpSpan.textContent = jp;
+            rt.appendChild(jpSpan);
+          }
+
+          ruby.appendChild(glyph);
+          ruby.appendChild(rt);
+          btn.appendChild(ruby);
+          frag.appendChild(btn);
+        });
+
+        output.appendChild(frag);
+      }
+
+      function inspectHanziInCurrentText(preferredIndex, preferredChar) {
+        const ta = document.getElementById('main-textarea');
+        const currentText = ta ? ta.value : '';
+        const chars = Array.from(currentText);
+        const pyList = annotateMandarinPinyinForText(currentText);
+        const jpList = annotateJyutpingForText(currentText);
+        let i = -1;
+        if (typeof preferredIndex === 'number' && preferredIndex >= 0 && preferredIndex < chars.length && isHanzi(chars[preferredIndex])) {
+          i = preferredIndex;
+        } else if (preferredChar) {
+          i = chars.findIndex((c) => c === preferredChar && isHanzi(c));
+          if (i < 0) {
+            const trad = toTraditional(preferredChar);
+            const simp = toSimplified(preferredChar);
+            i = chars.findIndex((c) => isHanzi(c) && (c === trad || c === simp));
+          }
+        }
+        if (i < 0) i = chars.findIndex(isHanzi);
+        if (i >= 0) {
+          inspectCharacter(chars[i], { py: pyList[i], jp: jpList[i], index: i });
+        }
+      }
+
+      function resolveDictQueryChar(ch) {
+        const entry = getCharEntry(ch);
+        if (entry && entry.trad) return entry.trad;
+        const trad = toTraditional(ch);
+        return trad || ch;
+      }
+
+      function isMoedictUseful(data) {
+        if (!data || !Array.isArray(data.heteronyms) || !data.heteronyms.length) return false;
+        return data.heteronyms.some((h) => {
+          if (h.pinyin || h.bopomofo) return true;
+          return (h.definitions || []).some((d) => {
+            const def = (d && d.def) ? String(d.def) : '';
+            if (!def) return false;
+            // Variant-only notes are not usable Mandarin (or Cantonese) definitions.
+            if (/異體字/.test(def) && !h.pinyin && !h.bopomofo) return false;
+            return true;
+          });
+        });
+      }
+
+      function fetchMoedict(queryChar) {
+        if (Object.prototype.hasOwnProperty.call(moedictCache, queryChar)) {
+          const cached = moedictCache[queryChar];
+          if (cached && typeof cached.then === 'function') return cached;
+          return Promise.resolve(cached);
+        }
+        const url = 'https://www.moedict.tw/uni/' + encodeURIComponent(queryChar) + '.json';
+        const req = fetch(url)
+          .then(async (res) => {
+            if (res.status === 404) {
+              const result = { ok: false, notFound: true, queryChar: queryChar };
+              moedictCache[queryChar] = result;
+              return result;
+            }
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const result = { ok: true, data: data, queryChar: queryChar };
+            moedictCache[queryChar] = result;
+            return result;
+          })
+          .catch((err) => {
+            delete moedictCache[queryChar];
+            return {
+              ok: false,
+              error: true,
+              queryChar: queryChar,
+              message: err && err.message ? err.message : 'network'
+            };
+          });
+        moedictCache[queryChar] = req;
+        return req;
+      }
+
+      function renderMoedictHeteronyms(data) {
+        const hets = data.heteronyms || [];
+        const MAX_DEFS = 6;
+        return hets.map((h) => {
+          const defs = h.definitions || [];
+          const shown = defs.slice(0, MAX_DEFS);
+          const defHtml = shown.map((d) => {
+            const typ = d.type ? `<span class="dict-def-type">【${escapeHtml(d.type)}】</span>` : '';
+            const examples = (d.example || []).slice(0, 2).map((ex) => escapeHtml(ex)).join(' ');
+            const exHtml = examples ? `<div class="dict-def-ex">${examples}</div>` : '';
+            return `<div class="dict-def-item">${typ}${escapeHtml(d.def || '')}${exHtml}</div>`;
+          }).join('');
+          const more = defs.length > MAX_DEFS
+            ? `<div class="dict-def-ex">${escapeHtml(uiText('moreDefs', '…另有 {n} 則釋義').replace('{n}', String(defs.length - MAX_DEFS)))}</div>`
+            : '';
+          const readingHtml = h.pinyin
+            ? `<div><span class="dict-reading">${escapeHtml(h.pinyin)}</span>${h.bopomofo ? `<span class="dict-bopomofo">${escapeHtml(h.bopomofo)}</span>` : ''}</div>`
+            : '';
+          return `<div class="dict-hetero">${readingHtml}${defHtml}${more}</div>`;
+        }).join('');
+      }
+
+
+      const CC_CANTO_URLS = [
+        'https://cdn.jsdelivr.net/gh/amadeusine/cc-canto-data@a687e469f6d5ee6873283ad3ec6fc1b35f518465/cccanto-webdist.txt',
+        'https://raw.githubusercontent.com/amadeusine/cc-canto-data/a687e469f6d5ee6873283ad3ec6fc1b35f518465/cccanto-webdist.txt'
+      ];
+      const CC_CANTO_MAX_DEFS = 8;
+      const CC_CANTO_MAX_EXTRA = 6;
+
+      // Official MDBG dump https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz
+      // has no CORS headers, so the browser cannot fetch it directly. Pin a
+      // public uncompressed UTF-8 mirror of the same official format
+      // (date=2026-11-30T21:46:55Z, 125,498 entries) via jsDelivr then GitHub raw.
+      const CC_CEDICT_COMMIT = '07014418c23bd409c7338f426b7b765d1fbb2ea1';
+      const CC_CEDICT_DATE = '2026-11-30';
+      const CC_CEDICT_URLS = [
+        'https://cdn.jsdelivr.net/gh/rhcarvalho/cedict@' + CC_CEDICT_COMMIT + '/cedict_1_0_ts_utf-8_mdbg.txt',
+        'https://raw.githubusercontent.com/rhcarvalho/cedict/' + CC_CEDICT_COMMIT + '/cedict_1_0_ts_utf-8_mdbg.txt'
+      ];
+      const CC_CEDICT_MAX_DEFS = 8;
+      const CC_CEDICT_MAX_EXTRA = 6;
+
+      const PROFANITY_NEEDLES = [
+        '屌', '閪', '撚', '鳩', '鸠', '㞗', '仆街', '老母', '食屎', '冚家鏟', '冚家铲',
+        '屄', '肏', '操你', '草你', '他媽的', '他妈的', '去你媽', '去你妈',
+        'fuck', 'cunt', 'motherfucker', 'mother fucker', 'pussy', 'asshole', 'dick'
+      ];
+
+      function isProfaneRecord(rec) {
+        if (!rec) return false;
+        const defs = rec.defs || rec.entries && rec.entries.reduce((acc, e) => acc.concat(e.defs || []), []);
+        const blob = [rec.trad, rec.simp, rec.py, rec.jp, rec.head, (defs || []).join(' / ')].join(' ').toLowerCase();
+        for (let i = 0; i < PROFANITY_NEEDLES.length; i++) {
+          if (blob.indexOf(String(PROFANITY_NEEDLES[i]).toLowerCase()) !== -1) return true;
+        }
+        if (Array.isArray(rec.entries)) {
+          for (let i = 0; i < rec.entries.length; i++) {
+            if (isProfaneRecord(rec.entries[i])) return true;
+          }
+        }
+        return false;
+      }
+
+      function uniqueRecords(list, keyFn) {
+        const out = [];
+        const seen = Object.create(null);
+        (list || []).forEach((item) => {
+          const key = keyFn(item);
+          if (!key || seen[key]) return;
+          seen[key] = true;
+          out.push(item);
+        });
+        return out;
+      }
+
+      function uiText(key, fallback) {
+        const dict = I18N[uiLang] || I18N.hk;
+        return (dict && dict[key]) || fallback || '';
+      }
+
+      function parseCcCantoLine(line) {
+        const raw = String(line || '').trim();
+        if (!raw || raw.charAt(0) === '#') return null;
+        const m = raw.match(/^(\S+)\s+(\S+)\s+\[([^\]]*)\]\s+\{([^}]*)\}\s+\/(.*)$/);
+        if (!m) return null;
+        let defBody = m[5];
+        const hash = defBody.indexOf(' #');
+        if (hash !== -1) defBody = defBody.slice(0, hash);
+        defBody = defBody.replace(/\/\s*$/, '').trim();
+        const defs = defBody.split(/(?<!\s)\/(?!\s)/).map((s) => s.trim()).filter(Boolean);
+        return { trad: m[1], simp: m[2], py: m[3], jp: m[4], defs: defs };
+      }
+
+      function addToListMap(map, key, item) {
+        if (!key) return;
+        let list = map.get(key);
+        if (!list) {
+          list = [];
+          map.set(key, list);
+        }
+        list.push(item);
+      }
+
+      function buildCcCantoIndex(fileText) {
+        const exact = new Map();
+        const byChar = new Map();
+        const entries = [];
+        const lines = String(fileText || '').split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+          const e = parseCcCantoLine(lines[i]);
+          if (!e) continue;
+          e.id = entries.length;
+          entries.push(e);
+          addToListMap(exact, e.trad, e);
+          if (e.simp !== e.trad) addToListMap(exact, e.simp, e);
+          const tradChars = Array.from(e.trad);
+          const simpChars = Array.from(e.simp);
+          if (tradChars.length > 1 || simpChars.length > 1) {
+            const seen = Object.create(null);
+            const all = tradChars.concat(simpChars);
+            for (let j = 0; j < all.length; j++) {
+              const c = all[j];
+              if (seen[c]) continue;
+              seen[c] = true;
+              addToListMap(byChar, c, e);
+            }
+          }
+        }
+        return { exact: exact, byChar: byChar, entries: entries };
+      }
+
+      function ensureCcCanto() {
+        if (ccCantoLoadPromise) return ccCantoLoadPromise;
+        ccCantoState = 'loading';
+        ccCantoLoadPromise = (async () => {
+          let lastErr = null;
+          for (let i = 0; i < CC_CANTO_URLS.length; i++) {
+            try {
+              const res = await fetch(CC_CANTO_URLS[i]);
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const fileText = await res.text();
+              ccCantoIndex = buildCcCantoIndex(fileText);
+              ccCantoState = 'ready';
+              return { ok: true };
+            } catch (e) {
+              lastErr = e;
+            }
+          }
+          ccCantoState = 'error';
+          return { ok: false, error: true, message: lastErr && lastErr.message ? lastErr.message : 'network' };
+        })();
+        return ccCantoLoadPromise;
+      }
+
+      function getCharForms(ch) {
+        const forms = [];
+        const seen = Object.create(null);
+        const add = (v) => {
+          if (!v || seen[v]) return;
+          seen[v] = true;
+          forms.push(v);
+        };
+        add(ch);
+        const entry = getCharEntry(ch);
+        if (entry) {
+          add(entry.trad);
+          add(entry.simp);
+        }
+        add(toTraditional(ch));
+        add(toSimplified(ch));
+        return forms;
+      }
+
+      function findSeqIndex(hay, needle, from) {
+        const n = needle.length;
+        if (!n) return -1;
+        for (let i = from || 0; i + n <= hay.length; i++) {
+          let ok = true;
+          for (let j = 0; j < n; j++) {
+            if (hay[i + j] !== needle[j]) { ok = false; break; }
+          }
+          if (ok) return i;
+        }
+        return -1;
+      }
+
+      function lookupCcCanto(ch, contextText, charIndex) {
+        if (ccCantoState !== 'ready' || !ccCantoIndex) return { ready: false };
+        const forms = getCharForms(ch);
+        const exact = [];
+        const seenExact = Object.create(null);
+        for (let i = 0; i < forms.length; i++) {
+          const list = ccCantoIndex.exact.get(forms[i]) || [];
+          for (let j = 0; j < list.length; j++) {
+            const e = list[j];
+            const key = String(e.id);
+            if (seenExact[key]) continue;
+            // Exact character entries: trad or simp is a single character matching a form
+            const tradChars = Array.from(e.trad);
+            const simpChars = Array.from(e.simp);
+            const isExactChar = (tradChars.length === 1 && forms.indexOf(e.trad) !== -1)
+              || (simpChars.length === 1 && forms.indexOf(e.simp) !== -1);
+            if (!isExactChar) continue;
+            seenExact[key] = true;
+            exact.push(e);
+          }
+        }
+
+        const textChars = Array.from(contextText || '');
+        const simpTextChars = Array.from(toSimplified(contextText || ''));
+        const haystacks = [textChars];
+        if (simpTextChars.length === textChars.length) haystacks.push(simpTextChars);
+
+        const contextMap = Object.create(null);
+        const extraMap = Object.create(null);
+        for (let i = 0; i < forms.length; i++) {
+          const list = ccCantoIndex.byChar.get(forms[i]) || [];
+          for (let j = 0; j < list.length; j++) {
+            const e = list[j];
+            const tradChars = Array.from(e.trad);
+            const simpChars = Array.from(e.simp);
+            const wordLen = Math.max(tradChars.length, simpChars.length);
+            if (wordLen <= 1) continue;
+            let start = -1;
+            const needles = [tradChars, simpChars];
+            for (let h = 0; h < haystacks.length && start < 0; h++) {
+              for (let n = 0; n < needles.length && start < 0; n++) {
+                start = findSeqIndex(haystacks[h], needles[n], 0);
+              }
+            }
+            const groupKey = e.trad + '|' + e.simp;
+            if (start >= 0) {
+              const overlaps = (typeof charIndex === 'number' && charIndex >= 0)
+                ? (charIndex >= start && charIndex < start + wordLen)
+                : true;
+              if (!contextMap[groupKey] || wordLen > contextMap[groupKey].len) {
+                contextMap[groupKey] = { key: groupKey, trad: e.trad, simp: e.simp, len: wordLen, start: start, overlaps: overlaps, entries: [] };
+              }
+              contextMap[groupKey].entries.push(e);
+            } else if (!extraMap[groupKey]) {
+              extraMap[groupKey] = { key: groupKey, trad: e.trad, simp: e.simp, len: wordLen, entries: [e] };
+            } else {
+              extraMap[groupKey].entries.push(e);
+            }
+          }
+        }
+
+        const contextWords = Object.keys(contextMap).map((k) => contextMap[k]);
+        contextWords.sort((a, b) => {
+          if (a.overlaps !== b.overlaps) return a.overlaps ? -1 : 1;
+          if (b.len !== a.len) return b.len - a.len;
+          return a.start - b.start;
+        });
+
+        const extraAll = Object.keys(extraMap).map((k) => extraMap[k])
+          .filter((g) => !isProfaneRecord(g));
+        extraAll.sort((a, b) => b.len - a.len || a.trad.localeCompare(b.trad, 'zh'));
+        const extraShown = contextWords.length ? [] : extraAll.slice(0, CC_CANTO_MAX_EXTRA);
+        const extraRemaining = contextWords.length ? extraAll.length : Math.max(0, extraAll.length - extraShown.length);
+
+        return {
+          ready: true,
+          exact: uniqueRecords(exact, (e) => [e.trad, e.simp, e.py, e.jp, (e.defs || []).join('|')].join('¦')),
+          contextWords: contextWords,
+          extraWords: extraShown,
+          extraRemaining: extraRemaining
+        };
+      }
+
+
+      function parseCcCedictLine(line) {
+        const raw = String(line || '').trim();
+        if (!raw || raw.charAt(0) === '#') return null;
+        const m = raw.match(/^(\S+)\s+(\S+)\s+\[([^\]]*)\]\s+\/(.+)\/\s*$/);
+        if (!m) return null;
+        const defs = m[4].split('/').map((s) => s.trim()).filter(Boolean);
+        return { trad: m[1], simp: m[2], py: m[3], defs: defs };
+      }
+
+      function buildCcCedictIndex(fileText) {
+        const exact = new Map();
+        const byChar = new Map();
+        const entries = [];
+        const seenLine = Object.create(null);
+        const lines = String(fileText || '').split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+          const e = parseCcCedictLine(lines[i]);
+          if (!e) continue;
+          const sig = e.trad + '¦' + e.simp + '¦' + e.py + '¦' + (e.defs || []).join('|');
+          if (seenLine[sig]) continue;
+          seenLine[sig] = true;
+          e.id = entries.length;
+          entries.push(e);
+          addToListMap(exact, e.trad, e);
+          if (e.simp !== e.trad) addToListMap(exact, e.simp, e);
+          const tradChars = Array.from(e.trad);
+          const simpChars = Array.from(e.simp);
+          const seen = Object.create(null);
+          const all = tradChars.concat(simpChars);
+          for (let j = 0; j < all.length; j++) {
+            const c = all[j];
+            if (!c || seen[c]) continue;
+            seen[c] = true;
+            addToListMap(byChar, c, e);
+          }
+        }
+        return { exact: exact, byChar: byChar, entries: entries };
+      }
+
+      function ensureCcCedict() {
+        if (ccCedictLoadPromise) return ccCedictLoadPromise;
+        ccCedictState = 'loading';
+        refreshLibStatus();
+        ccCedictLoadPromise = (async () => {
+          let lastErr = null;
+          for (let i = 0; i < CC_CEDICT_URLS.length; i++) {
+            try {
+              const res = await fetch(CC_CEDICT_URLS[i]);
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const fileText = await res.text();
+              ccCedictIndex = buildCcCedictIndex(fileText);
+              ccCedictState = 'ready';
+              refreshLibStatus();
+              return { ok: true };
+            } catch (e) {
+              lastErr = e;
+            }
+          }
+          ccCedictState = 'error';
+          refreshLibStatus();
+          return { ok: false, error: true, message: lastErr && lastErr.message ? lastErr.message : 'network' };
+        })();
+        return ccCedictLoadPromise;
+      }
+
+      function lookupCcCedict(ch, contextText, charIndex) {
+        if (ccCedictState !== 'ready' || !ccCedictIndex) return { ready: false };
+        const forms = getCharForms(ch);
+        const exact = [];
+        const seenExact = Object.create(null);
+        for (let i = 0; i < forms.length; i++) {
+          const list = ccCedictIndex.exact.get(forms[i]) || [];
+          for (let j = 0; j < list.length; j++) {
+            const e = list[j];
+            const sig = e.trad + '¦' + e.simp + '¦' + e.py + '¦' + (e.defs || []).join('|');
+            if (seenExact[sig]) continue;
+            const tradChars = Array.from(e.trad);
+            const simpChars = Array.from(e.simp);
+            const isExactChar = (tradChars.length === 1 && forms.indexOf(e.trad) !== -1)
+              || (simpChars.length === 1 && forms.indexOf(e.simp) !== -1);
+            if (!isExactChar) continue;
+            seenExact[sig] = true;
+            exact.push(e);
+          }
+        }
+
+        const textChars = Array.from(contextText || '');
+        const simpTextChars = Array.from(toSimplified(contextText || ''));
+        const haystacks = [textChars];
+        if (simpTextChars.length === textChars.length) haystacks.push(simpTextChars);
+
+        const contextMap = Object.create(null);
+        const extraMap = Object.create(null);
+        for (let i = 0; i < forms.length; i++) {
+          const list = ccCedictIndex.byChar.get(forms[i]) || [];
+          for (let j = 0; j < list.length; j++) {
+            const e = list[j];
+            const tradChars = Array.from(e.trad);
+            const simpChars = Array.from(e.simp);
+            const wordLen = Math.max(tradChars.length, simpChars.length);
+            if (wordLen <= 1) continue;
+            let start = -1;
+            const needles = [tradChars, simpChars];
+            for (let h = 0; h < haystacks.length && start < 0; h++) {
+              for (let n = 0; n < needles.length && start < 0; n++) {
+                start = findSeqIndex(haystacks[h], needles[n], 0);
+              }
+            }
+            const groupKey = e.trad + '|' + e.simp;
+            if (start >= 0) {
+              const overlaps = (typeof charIndex === 'number' && charIndex >= 0)
+                ? (charIndex >= start && charIndex < start + wordLen)
+                : true;
+              if (!contextMap[groupKey] || wordLen > contextMap[groupKey].len) {
+                contextMap[groupKey] = { key: groupKey, trad: e.trad, simp: e.simp, len: wordLen, start: start, overlaps: overlaps, entries: [] };
+              }
+              contextMap[groupKey].entries.push(e);
+            } else if (!extraMap[groupKey]) {
+              extraMap[groupKey] = { key: groupKey, trad: e.trad, simp: e.simp, len: wordLen, entries: [e] };
+            } else {
+              extraMap[groupKey].entries.push(e);
+            }
+          }
+        }
+
+        const contextWords = Object.keys(contextMap).map((k) => contextMap[k]);
+        contextWords.sort((a, b) => {
+          if (a.overlaps !== b.overlaps) return a.overlaps ? -1 : 1;
+          if (b.len !== a.len) return b.len - a.len;
+          return a.start - b.start;
+        });
+
+        const extraAll = Object.keys(extraMap).map((k) => extraMap[k]).filter((g) => !isProfaneRecord(g));
+        extraAll.sort((a, b) => b.len - a.len || a.trad.localeCompare(b.trad, 'zh'));
+        const extraShown = contextWords.length ? [] : extraAll.slice(0, CC_CEDICT_MAX_EXTRA);
+        const extraRemaining = contextWords.length ? extraAll.length : Math.max(0, extraAll.length - extraShown.length);
+
+        return {
+          ready: true,
+          exact: exact,
+          contextWords: contextWords,
+          extraWords: extraShown,
+          extraRemaining: extraRemaining
+        };
+      }
+
+      function renderCcCedictEntries(entries) {
+        const MAX_DEFS = CC_CEDICT_MAX_DEFS;
+        return (entries || []).map((e) => {
+          const defs = e.defs || [];
+          const shown = defs.slice(0, MAX_DEFS);
+          const defHtml = shown.map((d) => `<div class="dict-def-item">${escapeHtml(d)}</div>`).join('');
+          const more = defs.length > MAX_DEFS
+            ? `<div class="dict-def-ex">${escapeHtml(uiText('moreDefs', '…另有 {n} 則釋義').replace('{n}', String(defs.length - MAX_DEFS)))}</div>`
+            : '';
+          const head = escapeHtml(e.trad) + (e.simp && e.simp !== e.trad ? '／' + escapeHtml(e.simp) : '');
+          return `<div class="dict-hetero"><div><span class="canto-headword">${head}</span>` +
+            (e.py ? `<span class="canto-pinyin">[${escapeHtml(e.py)}]</span>` : '') +
+            `</div>${defHtml}${more}</div>`;
+        }).join('');
+      }
+
+      function renderCcCedictWordGroup(group) {
+        return renderCcCedictEntries(group.entries || []);
+      }
+
+      function renderCedictColumn(payload, loading) {
+        const parts = [];
+        parts.push('<div class="dict-source">' + escapeHtml(uiText('ccCedictTitle', 'CC-CEDICT · 漢英詞典')) + '</div>');
+        parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCedictLicense', 'CC BY-SA 4.0 · MDBG')) +
+          ' · ' + CC_CEDICT_DATE +
+          ' · <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">MDBG / CC-CEDICT</a></div>');
+        if (loading) {
+          parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCedictLoading', '正在載入 CC-CEDICT 漢英詞典（書面詞，約 4–10 MB）…')) + '</div>');
+          return parts.join('');
+        }
+        if (payload && payload.error) {
+          parts.push(
+            '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
+            escapeHtml(uiText('ccCedictFail', 'CC-CEDICT 載入失敗。標音與其他辭典仍可使用。')) +
+            '</span></div></div>'
+          );
+          return parts.join('');
+        }
+        if (!payload || !payload.ready) return parts.join('');
+        const blocks = [];
+        if (payload.contextWords && payload.contextWords.length) {
+          blocks.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoContext', '上下文詞')) + '</div>');
+          blocks.push('<div class="dict-box">' + payload.contextWords.map(renderCcCedictWordGroup).join('') + '</div>');
+        }
+        if (payload.exact && payload.exact.length) {
+          blocks.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoExact', '單字詞目')) + '</div>');
+          blocks.push('<div class="dict-box">' + renderCcCedictEntries(payload.exact) + '</div>');
+        }
+        if (payload.extraWords && payload.extraWords.length) {
+          blocks.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoExtra', '其他配詞（節錄）')) + '</div>');
+          blocks.push('<div class="dict-box">' + payload.extraWords.map(renderCcCedictWordGroup).join('') + '</div>');
+          if (payload.extraRemaining) {
+            blocks.push('<div class="dict-fallback-note">' +
+              escapeHtml(uiText('ccCantoMore', '另有 {n} 條含此字的配詞未列出').replace('{n}', String(payload.extraRemaining))) +
+              '</div>');
+          }
+        }
+        if (!blocks.length) {
+          blocks.push(
+            '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
+            escapeHtml(uiText('ccCedictMissing', 'CC-CEDICT 未收錄此字的精確詞目。')) +
+            '</span></div></div>'
+          );
+        }
+        parts.push(blocks.join(''));
+        return parts.join('');
+      }
+
+      function renderCcCantoEntries(entries) {
+        const MAX_DEFS = CC_CANTO_MAX_DEFS;
+        return (entries || []).map((e) => {
+          const defs = e.defs || [];
+          const shown = defs.slice(0, MAX_DEFS);
+          const defHtml = shown.map((d) => `<div class="dict-def-item">${escapeHtml(d)}</div>`).join('');
+          const more = defs.length > MAX_DEFS
+            ? `<div class="dict-def-ex">${escapeHtml(uiText('moreDefs', '…另有 {n} 則釋義').replace('{n}', String(defs.length - MAX_DEFS)))}</div>`
+            : '';
+          const head = escapeHtml(e.trad) + (e.simp && e.simp !== e.trad ? '／' + escapeHtml(e.simp) : '');
+          return `<div class="dict-hetero"><div><span class="canto-headword">${head}</span>` +
+            (e.jp ? `<span class="canto-jyutping">${escapeHtml(e.jp)}</span>` : '') +
+            (e.py ? `<span class="canto-pinyin">[${escapeHtml(e.py)}]</span>` : '') +
+            `</div>${defHtml}${more}</div>`;
+        }).join('');
+      }
+
+      function renderCcCantoWordGroup(group) {
+        return renderCcCantoEntries(group.entries || []);
+      }
+
+      function renderDictPanel(ch, entry, moeResult, moeLoading, cantoPayload, cantoLoading, cedictPayload, cedictLoading) {
+        const dictEl = document.getElementById('insp-dict-content');
+        if (!dictEl) return;
+
+        const parts = [];
+        const moeData = moeResult && moeResult.ok ? moeResult.data : null;
+        const moeUseful = isMoedictUseful(moeData);
+        const cantoReady = !!(cantoPayload && cantoPayload.ready);
+        const cantoHasContent = cantoReady && (
+          (cantoPayload.exact && cantoPayload.exact.length) ||
+          (cantoPayload.contextWords && cantoPayload.contextWords.length)
+        );
+        const cedictReady = !!(cedictPayload && cedictPayload.ready);
+        const cedictHasContent = cedictReady && (
+          (cedictPayload.exact && cedictPayload.exact.length) ||
+          (cedictPayload.contextWords && cedictPayload.contextWords.length)
+        );
+
+        if (moeLoading) {
+          parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('moeLoading', '正在查詢萌典（台灣國語辭典）…')) + '</div>');
+        }
+
+        if (moeUseful) {
+          parts.push('<div class="dict-source">' + escapeHtml(uiText('moeSource', '萌典 · 台灣國語辭典（非粵語辭典）')) + '</div>');
+          parts.push(`<div class="dict-box">${renderMoedictHeteronyms(moeData)}</div>`);
+        } else if (moeResult && moeResult.notFound) {
+          parts.push(
+            '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
+            '萌典（台灣國語辭典）未收錄「' + escapeHtml(moeResult.queryChar || ch) +
+            '」。萌典不是粵語辭典；若此為粵語口語字，請見下方粵語詞典或備援，沒有則不作粵語釋義。</span></div></div>'
+          );
+        } else if (moeResult && moeResult.ok && moeData && !moeUseful) {
+          const rawDef = ((((moeData.heteronyms || [])[0] || {}).definitions || [])[0] || {}).def || '';
+          parts.push(
+            '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
+            '萌典（台灣國語辭典）對「' + escapeHtml(moeData.title || ch) +
+            '」僅有簡略記載' + (rawDef ? '：' + escapeHtml(rawDef) : '。') +
+            '此非粵語辭典，以下不視為粵語釋義。</span></div></div>'
+          );
+        } else if (moeResult && moeResult.error && !moeLoading) {
+          parts.push(
+            '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
+            '萌典暫時無法連線，已改用內建備援（若有）。</span></div></div>'
+          );
+        }
+
+        parts.push(renderCedictColumn(cedictPayload, cedictLoading));
+
+        parts.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoTitle', 'CC-Canto · 粵英詞典')) + '</div>');
+        parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCantoLicense', 'CC BY-SA 3.0 · © 2015-17 Pleco Inc.')) +
+          ' · <a href="https://cantonese.org/" target="_blank" rel="noopener noreferrer">cantonese.org</a></div>');
+        if (cantoLoading) {
+          parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCantoLoading', '正在載入 CC-Canto 粵語詞典…')) + '</div>');
+        } else if (cantoPayload && cantoPayload.error) {
+          parts.push(
+            '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
+            escapeHtml(uiText('ccCantoFail', '粵語詞典（CC-Canto）載入失敗。標音、萌典與內建備援仍可使用。')) +
+            '</span></div></div>'
+          );
+        } else if (cantoReady) {
+          const blocks = [];
+          if (cantoPayload.contextWords && cantoPayload.contextWords.length) {
+            blocks.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoContext', '上下文詞')) + '</div>');
+            blocks.push('<div class="dict-box">' + cantoPayload.contextWords.map(renderCcCantoWordGroup).join('') + '</div>');
+          }
+          if (cantoPayload.exact && cantoPayload.exact.length) {
+            blocks.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoExact', '單字詞目')) + '</div>');
+            blocks.push('<div class="dict-box">' + renderCcCantoEntries(cantoPayload.exact) + '</div>');
+          }
+          if (cantoPayload.extraWords && cantoPayload.extraWords.length) {
+            blocks.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoExtra', '其他配詞（節錄）')) + '</div>');
+            blocks.push('<div class="dict-box">' + cantoPayload.extraWords.map(renderCcCantoWordGroup).join('') + '</div>');
+            if (cantoPayload.extraRemaining) {
+              blocks.push('<div class="dict-fallback-note">' +
+                escapeHtml(uiText('ccCantoMore', '另有 {n} 條含此字的配詞未列出').replace('{n}', String(cantoPayload.extraRemaining))) +
+                '</div>');
+            }
+          } else if (cantoPayload.extraRemaining && !(cantoPayload.contextWords && cantoPayload.contextWords.length)) {
+            blocks.push('<div class="dict-fallback-note">' +
+              escapeHtml(uiText('ccCantoMore', '另有 {n} 條含此字的配詞未列出').replace('{n}', String(cantoPayload.extraRemaining))) +
+              '</div>');
+          }
+          if (!blocks.length) {
+            blocks.push(
+              '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
+              escapeHtml(uiText('ccCantoMissing', 'CC-Canto 未收錄此字的精確詞目。')) +
+              '</span></div></div>'
+            );
+          }
+          parts.push(blocks.join(''));
+        }
+
+        if (entry) {
+          const pills = (entry.ex || []).map((w) => {
+            const isCanto = String(w).includes('(粵)');
+            return `<span class="example-pill${isCanto ? ' canto' : ''}">${escapeHtml(w)}</span>`;
+          }).join('');
+          parts.push(
+            '<div class="dict-source">內建備援 · 粵語口語／粵普對照</div>' +
+            '<div class="dict-box">' +
+            `<div class="dict-row"><span class="dict-tag tag-en">EN</span><span>${escapeHtml(entry.en)}</span></div>` +
+            `<div class="dict-row"><span class="dict-tag tag-zh">釋義</span><span>${escapeHtml(entry.zh)}</span></div>` +
+            `<div class="dict-row"><span class="dict-tag tag-yue">粵普</span><span>${escapeHtml(entry.yue)}</span></div>` +
+            '</div>' +
+            '<div class="examples-wrap">' +
+            '<span style="font-size: 12px; color: var(--ink-faint); font-weight: 600;">常用配詞：</span>' +
+            pills +
+            '</div>'
+          );
+        } else if (!moeLoading && !cantoLoading && !cedictLoading && !moeUseful && !cantoHasContent && !cedictHasContent) {
+          parts.push(
+            '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-zh">說明</span><span>' +
+            '暫無內建粵語口語備援。已提供繁簡對照、筆順與普通話拼讀；請勿將萌典結果視為粵語釋義。</span></div></div>'
+          );
+        }
+
+        dictEl.innerHTML = parts.join('');
+      }
+
+      function inspectCharacter(ch, context) {
+        if (!ch || !isHanzi(ch)) return;
+        stopPhonicsSequence();
+        selectedChar = ch;
+        if (context && typeof context.index === 'number') {
+          selectedCharIndex = context.index;
+        }
+        if (context && context.openDrawer && window.innerWidth < 960) toggleInspectorDrawer(true);
+
+        const entry = getCharEntry(ch);
+        const py = (context && context.py) || getMandarinPinyinSingle(ch);
+        const jp = (context && context.jp) || getCantoneseJyutpingSingle(ch);
+        selectedPinyin = py;
+        selectedJyutping = jp;
+
+        document.querySelectorAll('#annotated-output .char-btn').forEach((b) => {
+          const sameIdx = String(selectedCharIndex) === b.dataset.index;
+          const sameChar = b.dataset.char === ch;
+          b.classList.toggle('selected', selectedCharIndex >= 0 ? sameIdx : sameChar);
+        });
+
+        const trad = entry ? entry.trad : toTraditional(ch);
+        const simp = entry ? entry.simp : toSimplified(ch);
+
+        setText('inspector-unicode', 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
+        setText('insp-trad', trad);
+        setText('insp-simp', simp);
+        setText('insp-pinyin', py);
+        setText('insp-jyutping', jp);
+        setText('insp-radical', entry ? entry.radical : '—');
+        setText('insp-strokes', entry ? formatStrokeCount(entry.strokes) : '—');
+
+        renderStrokeWriter();
+
+        const parsed = parseMandarinPinyin(py, ch);
+        const dictStrings = I18N[uiLang] || I18N.hk;
+        setText('phonics-val-initial', parsed.isWhole ? dictStrings.wholeSyllableTag : (parsed.initial || '—'));
+        setText('phonics-val-final', parsed.isWhole ? py : (parsed.finalDisplay || '—'));
+        setText('phonics-val-char', ch);
+        setText('phonics-val-char-py', py);
+
+        const statusEl = document.getElementById('phonics-status');
+        if (statusEl) {
+          if (parsed.isWhole) {
+            statusEl.textContent = `「${ch}」(${py}) 為整體認讀音節，按「拼讀」將直接朗讀標準音節`;
+          } else {
+            statusEl.textContent = '點擊「拼讀」將依序朗讀：聲母 → 停頓 0.5 秒 → 韻母 → 停頓 0.5 秒 → 讀字';
+          }
+        }
+
+        const seq = ++inspectSeq;
+        const queryChar = resolveDictQueryChar(ch);
+        const contextText = (document.getElementById('main-textarea') || {}).value || '';
+        let latestMoe = null;
+        let moeLoading = true;
+        let latestCanto = null;
+        let cantoLoading = true;
+        let latestCedict = null;
+        let cedictLoading = true;
+
+        const paintDict = () => {
+          if (seq !== inspectSeq || selectedChar !== ch) return;
+          renderDictPanel(ch, entry, latestMoe, moeLoading, latestCanto, cantoLoading, latestCedict, cedictLoading);
+        };
+        paintDict();
+
+        fetchMoedict(queryChar).then((result) => {
+          if (seq !== inspectSeq || selectedChar !== ch) return;
+          latestMoe = result;
+          moeLoading = false;
+          if (result && result.ok && result.data) {
+            if (result.data.radical) setText('insp-radical', result.data.radical);
+            if (result.data.stroke_count != null) setText('insp-strokes', formatStrokeCount(result.data.stroke_count));
+          }
+          paintDict();
+        });
+
+        ensureCcCanto().then((load) => {
+          if (seq !== inspectSeq || selectedChar !== ch) return;
+          cantoLoading = false;
+          if (!load || !load.ok) {
+            latestCanto = { error: true };
+          } else {
+            latestCanto = lookupCcCanto(ch, contextText, selectedCharIndex);
+          }
+          paintDict();
+        });
+
+        ensureCcCedict().then((load) => {
+          if (seq !== inspectSeq || selectedChar !== ch) return;
+          cedictLoading = false;
+          if (!load || !load.ok) {
+            latestCedict = { error: true };
+          } else {
+            latestCedict = lookupCcCedict(ch, contextText, selectedCharIndex);
+          }
+          paintDict();
+        });
+      }
+
+      /* =======================================================================
+         12. UI CONTROLS (TABS, PRESETS, LANGUAGE, SCRIPT CONVERSION)
+         ======================================================================= */
+      function setDisplayMode(mode) {
+        displayMode = mode;
+        ['both', 'py', 'jp'].forEach((m) => {
+          document.getElementById('mode-' + m)?.classList.toggle('active', m === mode);
+        });
+        renderAnnotatedReader();
+      }
+
+      function setFontSize(size) {
+        fontSizeMode = size;
+        ['sm', 'md', 'lg'].forEach((s) => {
+          document.getElementById('size-' + s)?.classList.toggle('active', s === size);
+        });
+        renderAnnotatedReader();
+      }
+
+      function setUILang(lang) {
+        uiLang = lang;
+        ['hk', 'cn', 'en'].forEach((l) => {
+          document.getElementById('lang-' + l)?.classList.toggle('active', l === lang);
+        });
+        const dict = I18N[lang] || I18N.hk;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.title = dict.pageTitle || dict.appTitle || '拼音大師';
+        updateInputFoldButton();
+        inspectHanziInCurrentText(selectedCharIndex, selectedChar);
+      }
+
+      function isPresetSampleText(val) {
+        const t = String(val || '').trim();
+        if (!t) return true;
+        return Object.keys(PRESET_SAMPLES).some((k) => PRESET_SAMPLES[k] === t);
+      }
+
+      function applyPreset(preset) {
+        currentPreset = preset;
+        ['hk', 'cn', 'en'].forEach((p) => {
+          document.getElementById('preset-' + p)?.classList.toggle('active', p === preset);
+        });
+        if (preset === 'hk') {
+          setDisplayMode('both');
+          setUILang('hk');
+        } else if (preset === 'cn') {
+          setDisplayMode('jp');
+          setUILang('cn');
+        } else {
+          setDisplayMode('py');
+          setUILang('en');
+        }
+        const ta = document.getElementById('main-textarea');
+        if (ta && isPresetSampleText(ta.value)) {
+          loadCurrentPresetSample();
+        }
+      }
+
+      function loadCurrentPresetSample() {
+        const ta = document.getElementById('main-textarea');
+        if (!ta) return;
+        ta.value = PRESET_SAMPLES[currentPreset] || PRESET_SAMPLES.hk;
+        renderAnnotatedReader();
+        inspectHanziInCurrentText(0, null);
+      }
+
+      function convertScript(target) {
+        const ta = document.getElementById('main-textarea');
+        if (!ta || !ta.value.trim()) return;
+        ta.value = target === 's' ? toSimplified(ta.value) : toTraditional(ta.value);
+        renderAnnotatedReader();
+        inspectHanziInCurrentText(selectedCharIndex, selectedChar);
+        showToast(target === 's' ? '已轉換為簡體中文' : '已轉換為香港繁體中文');
+      }
+
+      function clearInputText() {
+        const ta = document.getElementById('main-textarea');
+        if (!ta) return;
+        ta.value = '';
+        ta.focus();
+        renderAnnotatedReader();
+        resetInspectorPanel();
+      }
+
+      function formatStrokeCount(n) {
+        if (n == null || n === '') return '—';
+        const unit = uiText('strokesUnit', '畫');
+        return uiLang === 'en' ? (n + ' ' + unit) : (n + ' ' + unit);
+      }
+
+      function setStrokeMissing(missing) {
+        const note = document.getElementById('stroke-missing-note');
+        if (!note) return;
+        note.classList.toggle('hidden', !missing);
+        note.textContent = uiText('strokeMissing', '此字暫無筆順');
+      }
+
+      function resetInspectorPanel() {
+        selectedChar = '';
+        selectedCharIndex = -1;
+        selectedPinyin = '';
+        selectedJyutping = '';
+        setText('inspector-unicode', '');
+        setText('insp-trad', '—');
+        setText('insp-simp', '—');
+        setText('insp-pinyin', '—');
+        setText('insp-jyutping', '—');
+        setText('insp-radical', '—');
+        setText('insp-strokes', '—');
+        setText('phonics-val-initial', '—');
+        setText('phonics-val-final', '—');
+        setText('phonics-val-char', '—');
+        setText('phonics-val-char-py', '—');
+        const statusEl = document.getElementById('phonics-status');
+        if (statusEl) statusEl.textContent = '';
+        const dictEl = document.getElementById('insp-dict-content');
+        if (dictEl) dictEl.innerHTML = '<div class="dict-fallback-note">' + escapeHtml(uiText('inspectorEmpty', '請點選一個漢字，查看筆順、讀音與辭典。')) + '</div>';
+        const box = document.getElementById('stroke-writer-box');
+        if (box) box.innerHTML = '';
+        setStrokeMissing(false);
+        hanziWriterInstance = null;
+        document.querySelectorAll('#annotated-output .char-btn').forEach((b) => b.classList.remove('selected'));
+      }
+
+      function toggleInputFold() {
+        inputFolded = !inputFolded;
+        document.body.classList.toggle('input-folded', inputFolded);
+        updateInputFoldButton();
+      }
+
+      function updateInputFoldButton() {
+        const btn = document.getElementById('btn-fold-input');
+        if (!btn) return;
+        btn.textContent = inputFolded
+          ? uiText('btnExpandInput', '展開輸入')
+          : uiText('btnFoldInput', '收合輸入');
+      }
+
+      function toggleInspectorDrawer(force) {
+        const open = (typeof force === 'boolean') ? force : !document.body.classList.contains('drawer-open');
+        document.body.classList.toggle('drawer-open', open);
+        const handle = document.getElementById('drawer-handle');
+        if (handle) handle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      function syncMobileChrome() {
+        const landscape = window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+        if (landscape && !inputFolded) {
+          inputFolded = true;
+          document.body.classList.toggle('input-folded', true);
+          updateInputFoldButton();
+        }
+      }
+
+      /* =======================================================================
+         13. EXPOSE HANDLERS & INITIALIZE APPLICATION
+         ======================================================================= */
+      window.applyPreset = applyPreset;
+      window.setUILang = setUILang;
+      window.loadCurrentPresetSample = loadCurrentPresetSample;
+      window.convertScript = convertScript;
+      window.clearInputText = clearInputText;
+      window.setDisplayMode = setDisplayMode;
+      window.setFontSize = setFontSize;
+      window.renderAnnotatedReader = renderAnnotatedReader;
+      window.inspectCharacter = inspectCharacter;
+      window.speakSingleChar = speakSingleChar;
+      window.speakFullText = speakFullText;
+      window.playPhonicsBlend = playPhonicsBlend;
+      window.playPhonicsPart = playPhonicsPart;
+      window.stopPhonicsSequence = stopPhonicsSequence;
+      window.updatePhonicsRateLabel = updatePhonicsRateLabel;
+      window.switchStrokeScript = switchStrokeScript;
+      window.animateStrokes = animateStrokes;
+      window.startStrokeQuiz = startStrokeQuiz;
+      window.resetStrokeWriter = resetStrokeWriter;
+      window.toggleInputFold = toggleInputFold;
+      window.toggleInspectorDrawer = toggleInspectorDrawer;
+
+      function init() {
+        const textarea = document.getElementById('main-textarea');
+        if (textarea) {
+          textarea.addEventListener('compositionstart', () => {
+            isComposingIME = true;
+          });
+          textarea.addEventListener('compositionend', () => {
+            isComposingIME = false;
+            renderAnnotatedReader();
+          });
+          textarea.addEventListener('input', () => {
+            if (!isComposingIME) {
+              renderAnnotatedReader();
+            }
+          });
+        }
+
+        const mainEl = document.querySelector('.site-main');
+        if (mainEl) {
+          mainEl.addEventListener('scroll', () => {
+            document.body.classList.toggle('header-compact', mainEl.scrollTop > 24);
+          }, { passive: true });
+        }
+
+        window.addEventListener('resize', () => {
+          if (selectedChar) renderStrokeWriter();
+        });
+
+        updatePhonicsRateLabel();
+        updateInputFoldButton();
+        if ('speechSynthesis' in window) {
+          ensureVoicesReady();
+        }
+        startDictionaryLoads();
+        renderAnnotatedReader();
+        inspectHanziInCurrentText(-1, '拼');
+        initOptionalEngines();
+        syncMobileChrome();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
