@@ -4,24 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>拼音大師 Pinyin Master — 粵普雙語拼音與筆順學習工具</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B5E52' stroke='%23B07D0A' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' fill='%23FFFFFF' font-size='34' font-family='serif' font-weight='700'%3E%E6%8B%BC%3C/text%3E%3C/svg%3E" />
   <style>
     /* =========================================================================
        PINYIN MASTER DESIGN TOKENS & BASE STYLES (100% SELF-CONTAINED CSS)
+       Responsive 3-tier layout: Phone (<768px) · iPad (768–1179px) · Desktop (>=1180px)
        ========================================================================= */
     :root {
-      --bg-paper: #FBF9F4;
+      color-scheme: light;
+      --bg-paper: #F7F5EF;
       --bg-card: #FFFFFF;
-      --bg-subtle: #F4F0E6;
+      --bg-subtle: #F0ECE1;
+      --bg-elevated: #FAF8F3;
+      --bg-input: #FCFBF8;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-footer: rgba(255, 255, 255, 0.85);
       --primary: #1B5E52;
       --primary-dark: #13463D;
       --primary-light: #E8F3F0;
-      --gold: #B8860B;
+      --primary-ring: rgba(27, 94, 82, 0.16);
+      --gold: #B07D0A;
       --gold-light: #FCF6E3;
-      --ink: #1E293B;
-      --ink-muted: #526071;
-      --ink-faint: #8A96A3;
-      --border: #E2DDD0;
-      --border-strong: #CFC7B4;
+      --gold-border: rgba(176, 125, 10, 0.38);
+      --ink: #1C252C;
+      --ink-muted: #51606E;
+      --ink-faint: #7F8D9A;
+      --border: #E5DFD3;
+      --border-strong: #CFC7B7;
 
       --blue: #1D4ED8;
       --blue-bg: #EFF6FF;
@@ -34,14 +43,82 @@
       --green-border: #86EFAC;
       --vermilion: #B91C1C;
       --vermilion-bg: #FEF2F2;
+      --vermilion-border: #FECACA;
+      --mizi-bg: #FFFDF8;
+      --mizi-line: rgba(185, 28, 28, 0.22);
+      --mizi-diag: rgba(185, 28, 28, 0.12);
+      --tag-en-bg: #E2E8F0;
+      --tag-en-fg: #334155;
+      --tag-moe-bg: #E0F2FE;
+      --tag-moe-fg: #075985;
+      --tag-note-bg: #F1F5F9;
+      --tag-note-fg: #475569;
+      --tag-canto-bg: #FEF3C7;
+      --tag-canto-fg: #92400E;
+      --phonics-bg: #FAF7F0;
+      --backdrop: rgba(15, 23, 42, 0.38);
 
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-sm: 0 1px 3px rgba(27, 94, 82, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 4px 14px rgba(27, 94, 82, 0.08);
+      --shadow-sm: 0 1px 2px rgba(27, 94, 82, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --shadow-sheet: 0 -8px 32px rgba(15, 23, 42, 0.18);
       --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
       --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", "STSong", Georgia, serif;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-paper: #121618;
+      --bg-card: #1A2024;
+      --bg-subtle: #222A2F;
+      --bg-elevated: #20272C;
+      --bg-input: #151A1D;
+      --bg-header: rgba(22, 27, 31, 0.92);
+      --bg-footer: rgba(22, 27, 31, 0.88);
+      --primary: #3EB8A0;
+      --primary-dark: #2FA28C;
+      --primary-light: rgba(62, 184, 160, 0.14);
+      --primary-ring: rgba(62, 184, 160, 0.24);
+      --gold: #E2B54A;
+      --gold-light: rgba(226, 181, 74, 0.14);
+      --gold-border: rgba(226, 181, 74, 0.36);
+      --ink: #EDF2F0;
+      --ink-muted: #A3B1B8;
+      --ink-faint: #7A8991;
+      --border: #2B343A;
+      --border-strong: #3B474F;
+
+      --blue: #7CB3FF;
+      --blue-bg: rgba(124, 179, 255, 0.14);
+      --blue-border: rgba(124, 179, 255, 0.36);
+      --orange: #F59E6C;
+      --orange-bg: rgba(245, 158, 108, 0.14);
+      --orange-border: rgba(245, 158, 108, 0.36);
+      --green: #5BD18B;
+      --green-bg: rgba(91, 209, 139, 0.14);
+      --green-border: rgba(91, 209, 139, 0.36);
+      --vermilion: #F87171;
+      --vermilion-bg: rgba(248, 113, 113, 0.14);
+      --vermilion-border: rgba(248, 113, 113, 0.36);
+      --mizi-bg: #151A1D;
+      --mizi-line: rgba(248, 113, 113, 0.26);
+      --mizi-diag: rgba(248, 113, 113, 0.14);
+      --tag-en-bg: #2A343B;
+      --tag-en-fg: #CBD5E1;
+      --tag-moe-bg: rgba(56, 189, 248, 0.15);
+      --tag-moe-fg: #7DD3FC;
+      --tag-note-bg: #263036;
+      --tag-note-fg: #B6C2C9;
+      --tag-canto-bg: rgba(245, 158, 11, 0.18);
+      --tag-canto-fg: #FCD34D;
+      --phonics-bg: #1E2529;
+      --backdrop: rgba(0, 0, 0, 0.56);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.26);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.36);
+      --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.48);
     }
 
     *, *::before, *::after {
@@ -57,13 +134,12 @@
       font-family: var(--font-sans);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       display: flex;
       flex-direction: column;
-      background-image: radial-gradient(rgba(27, 94, 82, 0.045) 1px, transparent 1px);
-      background-size: 22px 22px;
     }
 
     button, input, textarea, select {
@@ -74,49 +150,71 @@
       cursor: pointer;
     }
 
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
     /* ================= HEADER ================= */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 2px solid var(--primary);
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease;
     }
 
     .header-inner {
-      max-width: 1240px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 10px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 10px 14px;
+      transition: padding 0.18s ease;
+    }
+
+    .header-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
+      min-width: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand-seal {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
       background: var(--primary);
       color: #FFFFFF;
-      border: 2px solid var(--gold);
+      border: 1.5px solid var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-serif);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 700;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(27, 94, 82, 0.22);
+      box-shadow: 0 2px 6px rgba(27, 94, 82, 0.18);
+      transition: width 0.18s ease, height 0.18s ease, font-size 0.18s ease;
+    }
+
+    html[data-theme="dark"] .brand-seal {
+      color: #0E1B18;
     }
 
     .brand-title-row {
@@ -129,10 +227,11 @@
     .brand-title {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 700;
       color: var(--primary);
       letter-spacing: 0.04em;
+      line-height: 1.2;
     }
 
     .brand-badge {
@@ -140,15 +239,17 @@
       font-weight: 600;
       color: var(--gold);
       background: var(--gold-light);
-      border: 1px solid rgba(184, 134, 11, 0.35);
+      border: 1px solid var(--gold-border);
       padding: 2px 8px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .brand-subtitle {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ink-muted);
+      line-height: 1.3;
     }
 
     .header-controls {
@@ -158,6 +259,13 @@
       gap: 8px;
     }
 
+    .header-right-utils {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .segmented {
       display: inline-flex;
       background: var(--bg-subtle);
@@ -165,6 +273,7 @@
       border-radius: 10px;
       padding: 3px;
       gap: 2px;
+      max-width: 100%;
     }
 
     .seg-btn {
@@ -175,7 +284,7 @@
       font-weight: 600;
       padding: 6px 10px;
       border-radius: 7px;
-      transition: all 0.16s ease;
+      transition: all 0.15s ease;
       white-space: nowrap;
     }
 
@@ -186,49 +295,96 @@
     .seg-btn.active {
       background: var(--primary);
       color: #FFFFFF;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    html[data-theme="dark"] .seg-btn.active {
+      color: #0E1B18;
     }
 
     .lang-btn.active {
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    /* ================= MAIN LAYOUT ================= */
+    html[data-theme="dark"] .lang-btn.active {
+      color: var(--primary);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* ================= MAIN LAYOUT (3-TIER RESPONSIVE) ================= */
     .main-container {
       flex: 1;
       width: 100%;
-      max-width: 1240px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 20px 16px 32px;
+      padding: 18px 20px 36px;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 20px;
+      gap: 18px;
       align-items: start;
     }
 
+    /* iPad Landscape (960px–1179px): 55% Reader / 45% Inspector */
     @media (min-width: 960px) {
       .main-container {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        padding: 24px 20px 40px;
+        grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+        padding: 20px 20px 40px;
+        gap: 20px;
       }
       .right-col {
         position: sticky;
-        top: 86px;
-        max-height: calc(100vh - 104px);
+        top: 76px;
+        max-height: calc(100vh - 94px);
         overflow-y: auto;
         overscroll-behavior: contain;
+        border-radius: var(--radius-lg);
       }
       .right-col .card {
         flex: 0 0 auto;
       }
     }
 
+    /* Desktop Website (>=1180px): 58% Reader / 42% Inspector */
+    @media (min-width: 1180px) {
+      .main-container {
+        grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+        padding: 22px 24px 44px;
+        gap: 24px;
+      }
+    }
+
     .left-col, .right-col {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       min-width: 0;
     }
 
@@ -244,64 +400,81 @@
     .card-header-bar {
       background: var(--primary);
       color: #FFFFFF;
-      padding: 13px 18px;
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    html[data-theme="dark"] .card-header-bar {
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
     }
 
     .card-header-title {
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.03em;
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+    }
+
+    .card-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .header-step-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .header-step-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .header-step-btn {
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink);
+    }
+
+    html[data-theme="dark"] .header-step-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     .unicode-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      opacity: 0.88;
-    }
-
-    /* ================= INPUT TABS ================= */
-    .tabs-bar {
-      display: flex;
-      background: var(--bg-subtle);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      flex: 1;
-      border: none;
-      border-bottom: 3px solid transparent;
-      background: transparent;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.16s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--primary);
-    }
-
-    .tab-btn.active {
-      background: #FFFFFF;
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+      font-size: 11px;
+      opacity: 0.78;
+      margin-left: 2px;
     }
 
     .card-body {
-      padding: 16px 18px;
+      padding: 14px 16px;
     }
 
     .hidden {
@@ -309,13 +482,17 @@
     }
 
     /* ================= TEXT INPUT PANEL ================= */
+    .input-card .card-body {
+      padding: 12px 16px 14px;
+    }
+
     .input-top-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .helper-label {
@@ -326,27 +503,27 @@
 
     .main-textarea {
       width: 100%;
-      min-height: 96px;
-      padding: 12px 14px;
+      min-height: 82px;
+      padding: 11px 13px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      background: #FDFCF9;
+      background: var(--bg-input);
       color: var(--ink);
       font-size: 16px;
-      line-height: 1.65;
+      line-height: 1.6;
       resize: vertical;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
 
     .main-textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(27, 94, 82, 0.15);
-      background: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--primary-ring);
+      background: var(--bg-card);
     }
 
     .toolbar-row {
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -358,22 +535,23 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
+      gap: 5px;
+      padding: 7px 12px;
       border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 600;
       border: 1px solid var(--border-strong);
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--ink);
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn:hover {
@@ -386,12 +564,17 @@
       color: #FFFFFF;
     }
 
+    html[data-theme="dark"] .btn-primary {
+      color: #0E1B18;
+    }
+
     .btn-primary:hover {
       background: var(--primary-dark);
+      border-color: var(--primary-dark);
     }
 
     .btn-outline-primary {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border-color: var(--primary);
       color: var(--primary);
     }
@@ -402,18 +585,18 @@
 
     .btn-gold {
       background: var(--gold-light);
-      border-color: rgba(184, 134, 11, 0.45);
-      color: #8A6406;
+      border-color: var(--gold-border);
+      color: var(--gold);
     }
 
     .btn-gold:hover {
-      background: #F6E9C3;
+      filter: brightness(0.96);
     }
 
     .btn-danger-soft {
       color: var(--vermilion);
-      border-color: #FECACA;
-      background: #FFFFFF;
+      border-color: var(--vermilion-border);
+      background: var(--bg-card);
     }
 
     .btn-danger-soft:hover {
@@ -425,38 +608,86 @@
       font-size: 12px;
     }
 
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-muted);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .select-input {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--ink);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     /* ================= ANNOTATED READER ================= */
     .reader-controls {
-      padding: 12px 18px;
+      padding: 10px 16px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 10px;
+    }
+
+    .reader-controls-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reader-settings-toggle {
+      display: none;
+    }
+
+    .reader-secondary-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
     }
 
     .reader-tts-bar {
-      padding: 10px 18px;
-      background: #FCFBF8;
+      padding: 9px 16px;
+      background: var(--bg-elevated);
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .tts-rate-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .toggle-label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
     }
 
     .toggle-label input {
@@ -466,54 +697,86 @@
     }
 
     .reader-body {
-      padding: 18px;
-      min-height: 210px;
+      padding: 16px 18px 20px;
+      min-height: 220px;
     }
 
     .reader-hint {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
       font-size: 12px;
       color: var(--ink-muted);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reader-hint-text {
+      display: flex;
+      align-items: center;
       gap: 6px;
+      min-width: 0;
+    }
+
+    .reader-hint-close {
+      border: none;
+      background: transparent;
+      color: var(--ink-faint);
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .reader-hint-close:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
     }
 
     .annotated-flow {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
-      row-gap: 12px;
-      column-gap: 3px;
+      row-gap: 14px;
+      column-gap: 4px;
     }
 
     .line-break {
       flex-basis: 100%;
-      height: 4px;
+      height: 6px;
     }
 
     .char-btn {
-      border: 1px solid transparent;
+      border: 1.5px solid transparent;
       background: transparent;
       border-radius: 10px;
-      padding: 5px 5px 4px;
+      padding: 5px 6px 4px;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      transition: all 0.14s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
       line-height: 1.15;
     }
 
     .char-btn:hover {
       background: var(--primary-light);
-      border-color: rgba(27, 94, 82, 0.28);
+      border-color: var(--primary-ring);
+    }
+
+    .char-btn:active {
+      transform: scale(0.96);
     }
 
     .char-btn.selected {
       background: var(--gold-light);
       border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.22);
+      box-shadow: 0 0 0 2px var(--gold-border);
     }
 
     ruby {
@@ -534,13 +797,8 @@
       letter-spacing: 0.01em;
     }
 
-    .rt-py {
-      color: var(--primary);
-    }
-
-    .rt-jp {
-      color: var(--orange);
-    }
+    .rt-py { color: var(--primary); }
+    .rt-jp { color: var(--orange); }
 
     .hanzi-glyph {
       font-family: var(--font-serif);
@@ -566,27 +824,225 @@
     .size-lg rt { font-size: 13px; }
 
     /* Tone colors */
-    .tone-1 { color: #B91C1C !important; }
+    .tone-1 { color: #C62828 !important; }
     .tone-2 { color: #D97706 !important; }
     .tone-3 { color: #15803D !important; }
     .tone-4 { color: #1D4ED8 !important; }
     .tone-5 { color: #64748B !important; }
-    .tone-6 { color: #7C3AED !important; }
+    .tone-6 { color: #0F766E !important; }
+    html[data-theme="dark"] .tone-1 { color: #F87171 !important; }
+    html[data-theme="dark"] .tone-2 { color: #FBBF24 !important; }
+    html[data-theme="dark"] .tone-3 { color: #4ADE80 !important; }
+    html[data-theme="dark"] .tone-4 { color: #60A5FA !important; }
+    html[data-theme="dark"] .tone-5 { color: #94A3B8 !important; }
+    html[data-theme="dark"] .tone-6 { color: #2DD4BF !important; }
 
-    /* ================= RIGHT PANEL: INSPECTOR ================= */
-    .inspector-top {
+    /* ================= RIGHT PANEL: INSPECTOR HERO + TABS ================= */
+    .insp-hero {
       display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
     }
 
-    .stroke-col {
+    .insp-hero-glyph {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--primary);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 34px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .insp-hero-glyph:hover {
+      background: var(--primary-light);
+      transform: scale(1.03);
+    }
+
+    .insp-hero-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .meta-lbl {
+      font-size: 11px;
+      color: var(--ink-faint);
+      font-weight: 600;
+    }
+
+    .meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .meta-val-serif {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    /* Dual Pinyin Read Cards */
+    .pron-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pron-card {
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pron-card-py {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-ring);
+    }
+
+    .pron-card-jp {
+      background: var(--orange-bg);
+      border: 1px solid var(--orange-border);
+    }
+
+    .pron-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .pron-val {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 1px;
+      word-break: break-word;
+    }
+
+    .pron-card-py .pron-val { color: var(--primary); }
+    .pron-card-jp .pron-val { color: var(--orange); }
+
+    .speak-btn {
+      border: 1px solid currentColor;
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .pron-card-py .speak-btn { color: var(--primary); }
+    .pron-card-py .speak-btn:hover { background: var(--primary); color: #FFFFFF; }
+    .pron-card-jp .speak-btn { color: var(--orange); }
+    .pron-card-jp .speak-btn:hover { background: var(--orange); color: #FFFFFF; }
+    html[data-theme="dark"] .pron-card-py .speak-btn:hover,
+    html[data-theme="dark"] .pron-card-jp .speak-btn:hover { color: #0E1B18; }
+
+    /* Inspector Section Tabs */
+    .insp-tabs-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .insp-tab-btn {
+      flex: 1 0 auto;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .insp-tab-btn:hover {
+      color: var(--primary);
+    }
+
+    .insp-tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+    }
+
+    .insp-tab-panel {
+      margin-top: 12px;
+    }
+
+    .insp-tab-panel.panel-hidden {
+      display: none;
+    }
+
+    .insp-sections-all .insp-tab-panel {
+      display: block;
+    }
+
+    .insp-sections-all .insp-tab-panel + .insp-tab-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= STROKE ORDER SECTION ================= */
+    .stroke-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
     }
 
     .stroke-script-tabs {
@@ -602,9 +1058,9 @@
       border: none;
       background: transparent;
       color: var(--ink-muted);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 11px;
       border-radius: 6px;
       transition: all 0.15s ease;
     }
@@ -614,12 +1070,16 @@
       color: #FFFFFF;
     }
 
+    html[data-theme="dark"] .stroke-tab-btn.active {
+      color: #0E1B18;
+    }
+
     .mizi-grid {
       position: relative;
-      width: 136px;
-      height: 136px;
+      width: 164px;
+      height: 164px;
       border-radius: var(--radius-md);
-      background-color: #FFFDF8;
+      background-color: var(--mizi-bg);
       border: 2px solid var(--vermilion);
       box-shadow: inset 0 2px 6px rgba(185, 28, 28, 0.06);
       display: flex;
@@ -627,15 +1087,15 @@
       justify-content: center;
       overflow: hidden;
       background-image:
-        linear-gradient(to right, transparent 49.5%, rgba(185, 28, 28, 0.22) 49.5%, rgba(185, 28, 28, 0.22) 50.5%, transparent 50.5%),
-        linear-gradient(to bottom, transparent 49.5%, rgba(185, 28, 28, 0.22) 49.5%, rgba(185, 28, 28, 0.22) 50.5%, transparent 50.5%),
-        linear-gradient(45deg, transparent 49.4%, rgba(185, 28, 28, 0.13) 49.4%, rgba(185, 28, 28, 0.13) 50.6%, transparent 50.6%),
-        linear-gradient(-45deg, transparent 49.4%, rgba(185, 28, 28, 0.13) 49.4%, rgba(185, 28, 28, 0.13) 50.6%, transparent 50.6%);
+        linear-gradient(to right, transparent 49.5%, var(--mizi-line) 49.5%, var(--mizi-line) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, var(--mizi-line) 49.5%, var(--mizi-line) 50.5%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.4%, var(--mizi-diag) 49.4%, var(--mizi-diag) 50.6%, transparent 50.6%),
+        linear-gradient(-45deg, transparent 49.4%, var(--mizi-diag) 49.4%, var(--mizi-diag) 50.6%, transparent 50.6%);
     }
 
     .stroke-fallback-glyph {
       font-family: var(--font-serif);
-      font-size: 86px;
+      font-size: 92px;
       font-weight: 700;
       color: var(--ink);
       line-height: 1;
@@ -646,17 +1106,16 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 5px;
-      width: 146px;
+      gap: 6px;
     }
 
     .stroke-action-btn {
       border: 1px solid var(--border-strong);
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--ink);
-      border-radius: 7px;
-      padding: 4px 7px;
-      font-size: 11px;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 600;
       transition: all 0.15s ease;
     }
@@ -673,17 +1132,36 @@
       color: #FFFFFF;
     }
 
+    html[data-theme="dark"] .stroke-action-btn.primary {
+      color: #0E1B18;
+    }
+
     .stroke-action-btn.primary:hover {
       background: var(--primary-dark);
     }
 
     .stroke-quiz-hint {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--ink-muted);
       text-align: center;
       min-height: 16px;
-      max-width: 150px;
     }
+
+    .stroke-source-note {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--ink-faint);
+      text-align: center;
+    }
+
+    .stroke-missing-note {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vermilion);
+    }
+
+    .stroke-missing-note.hidden { display: none; }
 
     .audio-source-badge {
       font-size: 11px;
@@ -692,122 +1170,15 @@
       border-radius: 999px;
       background: var(--primary-light);
       color: var(--primary);
-      border: 1px solid rgba(27, 94, 82, 0.25);
+      border: 1px solid var(--primary-ring);
     }
-
-    .meta-col {
-      flex: 1;
-      min-width: 190px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .meta-box {
-      background: var(--bg-paper);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      text-align: center;
-    }
-
-    .meta-box-wide {
-      grid-column: span 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-    }
-
-    .meta-lbl {
-      font-size: 11px;
-      color: var(--ink-faint);
-      display: block;
-    }
-
-    .meta-val {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .meta-val-serif {
-      font-family: var(--font-serif);
-      font-size: 17px;
-      color: var(--primary);
-    }
-
-    /* Dual Pinyin Read Cards */
-    .pron-grid {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .pron-card {
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .pron-card-py {
-      background: var(--primary-light);
-      border: 1px solid rgba(27, 94, 82, 0.28);
-    }
-
-    .pron-card-jp {
-      background: var(--orange-bg);
-      border: 1px solid var(--orange-border);
-    }
-
-    .pron-lbl {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-muted);
-    }
-
-    .pron-val {
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.25;
-      margin-top: 2px;
-    }
-
-    .pron-card-py .pron-val { color: var(--primary); }
-    .pron-card-jp .pron-val { color: var(--orange); }
-
-    .speak-btn {
-      border: 1px solid currentColor;
-      background: #FFFFFF;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-
-    .pron-card-py .speak-btn { color: var(--primary); }
-    .pron-card-py .speak-btn:hover { background: var(--primary); color: #FFFFFF; }
-    .pron-card-jp .speak-btn { color: var(--orange); }
-    .pron-card-jp .speak-btn:hover { background: var(--orange); color: #FFFFFF; }
 
     /* ================= MANDARIN PHONICS BLENDING PANEL ================= */
     .phonics-panel {
-      margin-top: 16px;
-      padding: 14px;
+      padding: 13px;
       border-radius: var(--radius-md);
-      background: #FAF7F0;
-      border: 1px solid rgba(184, 134, 11, 0.35);
+      background: var(--phonics-bg);
+      border: 1px solid var(--gold-border);
     }
 
     .phonics-header {
@@ -816,7 +1187,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .phonics-title {
@@ -838,10 +1209,10 @@
     .step-card {
       border-radius: 11px;
       padding: 10px 6px;
-      background: #FFFFFF;
-      border: 2px solid var(--border);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
       text-align: center;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -873,39 +1244,39 @@
       margin-top: 2px;
     }
 
-    .step-initial { border-color: #BFDBFE; }
+    .step-initial { border-color: var(--blue-border); }
     .step-initial .step-num { color: var(--blue); }
     .step-initial.active {
       border-color: var(--blue);
       background: var(--blue-bg);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
       transform: scale(1.03);
     }
     .step-initial.active .step-val { color: var(--blue); }
 
-    .step-final { border-color: #FED7AA; }
+    .step-final { border-color: var(--orange-border); }
     .step-final .step-num { color: var(--orange); }
     .step-final.active {
       border-color: var(--orange);
       background: var(--orange-bg);
-      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.18);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.16);
       transform: scale(1.03);
     }
     .step-final.active .step-val { color: var(--orange); }
 
-    .step-char { border-color: #BBF7D0; }
+    .step-char { border-color: var(--green-border); }
     .step-char .step-num { color: var(--green); }
     .step-char.active {
       border-color: var(--green);
       background: var(--green-bg);
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16);
       transform: scale(1.03);
     }
     .step-char.active .step-val { color: var(--green); }
 
     .rate-row {
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 11px;
+      padding-top: 9px;
       border-top: 1px dashed var(--border-strong);
       display: flex;
       flex-wrap: wrap;
@@ -922,7 +1293,7 @@
     }
 
     .rate-slider {
-      width: 115px;
+      width: 112px;
       accent-color: var(--primary);
       cursor: pointer;
     }
@@ -931,7 +1302,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-weight: 700;
       color: var(--primary);
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
       padding: 2px 7px;
       border-radius: 6px;
@@ -940,22 +1311,25 @@
     }
 
     .phonics-status {
-      margin-top: 9px;
+      margin-top: 8px;
       font-size: 12px;
       color: var(--ink-muted);
       text-align: center;
-      min-height: 18px;
+      min-height: 16px;
     }
 
     /* ================= DICTIONARY SECTION ================= */
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 16px 0;
+    .dict-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .section-heading {
-      margin: 0 0 10px;
+      margin: 0;
       font-size: 13px;
       font-weight: 700;
       color: var(--primary);
@@ -964,11 +1338,53 @@
       gap: 6px;
     }
 
+    .dict-filter-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .dict-filter-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      transition: all 0.14s ease;
+    }
+
+    .dict-filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .dict-filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    html[data-theme="dark"] .dict-filter-btn.active {
+      color: #0E1B18;
+    }
+
+    .dict-section-block + .dict-section-block {
+      margin-top: 12px;
+    }
+
+    #insp-dict-content[data-filter="moe"] .dict-section-block:not([data-source="moe"]),
+    #insp-dict-content[data-filter="canto"] .dict-section-block:not([data-source="canto"]):not([data-source="builtin"]),
+    #insp-dict-content[data-filter="cedict"] .dict-section-block:not([data-source="cedict"]) {
+      display: none;
+    }
+
     .dict-box {
-      background: var(--bg-paper);
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 11px 13px;
       font-size: 13.5px;
       display: flex;
       flex-direction: column;
@@ -991,12 +1407,15 @@
       text-align: center;
     }
 
-    .tag-en { background: #E2E8F0; color: #334155; }
+    .tag-en { background: var(--tag-en-bg); color: var(--tag-en-fg); }
     .tag-zh { background: var(--primary-light); color: var(--primary); }
     .tag-yue { background: var(--orange-bg); color: var(--orange); }
+    .tag-moe { background: var(--tag-moe-bg); color: var(--tag-moe-fg); }
+    .tag-note { background: var(--tag-note-bg); color: var(--tag-note-fg); }
+    .tag-canto { background: var(--tag-canto-bg); color: var(--tag-canto-fg); }
 
     .examples-wrap {
-      margin-top: 10px;
+      margin-top: 9px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -1007,7 +1426,7 @@
       font-size: 12px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
       color: var(--ink);
     }
@@ -1017,9 +1436,6 @@
       border-color: var(--orange-border);
       color: var(--orange);
     }
-
-    .tag-moe { background: #E0E7FF; color: #3730A3; }
-    .tag-note { background: #F1F5F9; color: #475569; }
 
     .dict-source {
       font-size: 11.5px;
@@ -1073,35 +1489,17 @@
       font-size: 12px;
       color: var(--ink-faint);
       line-height: 1.5;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    /* ================= FOOTER & TOAST ================= */
-    .site-footer {
-      border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.8);
-      padding: 14px 16px;
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    .footer-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .footer-credit a {
+    .dict-fallback-note a {
       color: var(--primary);
       text-decoration: none;
     }
-    .footer-credit a:hover { text-decoration: underline; }
 
-    .tag-canto { background: #FEF3C7; color: #92400E; }
+    .dict-fallback-note a:hover {
+      text-decoration: underline;
+    }
 
     .canto-headword {
       font-family: var(--font-serif);
@@ -1122,6 +1520,31 @@
       font-size: 12px;
       margin-left: 6px;
     }
+
+    /* ================= FOOTER & TOAST ================= */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-footer);
+      padding: 14px 20px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-credit a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .footer-credit a:hover { text-decoration: underline; }
 
     .toast-container {
       position: fixed;
@@ -1148,6 +1571,10 @@
       transition: all 0.22s ease;
     }
 
+    html[data-theme="dark"] .toast {
+      color: #0E1B18;
+    }
+
     .toast.show {
       opacity: 1;
       transform: translateY(0);
@@ -1155,109 +1582,157 @@
 
     .toast.warn {
       background: var(--vermilion);
+      color: #FFFFFF;
     }
 
     .toast.gold {
       background: #8A6406;
+      color: #FFFFFF;
     }
 
-    .stroke-source-note {
-      margin: 8px 0 0;
-      font-size: 11px;
-      line-height: 1.45;
-      color: var(--ink-muted);
-      max-width: 200px;
-    }
-
-    .stroke-missing-note {
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #B91C1C;
-    }
-
-    .stroke-missing-note.hidden { display: none; }
-
-    .drawer-handle { display: none; }
-
-    .header-compact .header-inner { padding: 6px 12px; gap: 8px; }
-    .header-compact .brand-seal { width: 32px; height: 32px; font-size: 16px; }
-    .header-compact .brand-title { font-size: 18px; }
-    .header-compact .brand-subtitle { display: none; }
-    .header-compact .seg-btn { padding: 4px 8px; font-size: 11px; }
+    /* ================= DRAWER CHROME & COLLAPSE STATES ================= */
+    .drawer-bar { display: none; }
+    .drawer-backdrop { display: none; }
+    .ipad-drawer-fab { display: none; }
 
     body.input-folded .input-card .main-textarea,
     body.input-folded .input-card .toolbar-row { display: none; }
+    body.input-folded .input-card .input-top-row { margin-bottom: 0; }
 
+    /* Compact header on scroll (mobile/tablet) */
+    body.header-compact .header-inner { padding-top: 6px; padding-bottom: 6px; gap: 6px; }
+    body.header-compact .brand-seal { width: 30px; height: 30px; font-size: 15px; }
+    body.header-compact .brand-title { font-size: 17px; }
+    body.header-compact .brand-subtitle,
+    body.header-compact .brand-badge { display: none; }
+
+    /* =========================================================================
+       TIER 2A: iPAD PORTRAIT & SHARED DRAWER (< 960px)
+       ========================================================================= */
     @media (max-width: 959px) {
-      .main-container {
-        padding: 12px 12px 88px;
-        gap: 12px;
+      .right-col .card-header-bar {
+        display: none;
       }
 
-      .main-textarea {
-        min-height: 64px;
-        max-height: 88px;
-        font-size: 16px;
-      }
-
-      .right-col {
+      .drawer-backdrop {
+        display: block;
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 40;
-        max-height: 88vh;
-        max-height: 88dvh;
-        transform: translateY(calc(100% - 52px));
-        transition: transform 0.28s ease;
-        padding: 0;
-        gap: 0;
-        background: var(--bg-card);
-        border-radius: 18px 18px 0 0;
-        box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.18);
-        overflow-y: auto;
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior: contain;
+        inset: 0;
+        background: var(--backdrop);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+        z-index: 35;
       }
 
       body.drawer-open {
         overflow: hidden;
       }
 
-      body.drawer-open .right-col {
-        transform: translateY(0);
+      body.drawer-open .drawer-backdrop {
+        opacity: 1;
+        pointer-events: auto;
       }
 
-      .drawer-handle {
+      .drawer-bar {
         display: flex;
         flex: 0 0 auto;
         position: sticky;
         top: 0;
-        z-index: 2;
+        z-index: 3;
         width: 100%;
-        border: 0;
         background: var(--bg-card);
-        padding: 16px 16px 12px;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 14px 10px;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
         gap: 8px;
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--primary);
-        border-radius: 18px 18px 0 0;
       }
 
-      .drawer-knob {
-        position: absolute;
-        top: 8px;
-        left: 50%;
-        width: 42px;
-        height: 4px;
-        margin-left: -21px;
-        border-radius: 999px;
-        background: #D1D5DB;
+      .drawer-handle-trigger {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        padding: 2px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-align: left;
+        color: var(--ink);
+      }
+
+      .drawer-char-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--primary-light);
+        color: var(--primary);
+        font-family: var(--font-serif);
+        font-size: 17px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .drawer-summary-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .drawer-summary-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--primary);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .drawer-summary-sub {
+        font-size: 11.5px;
+        color: var(--ink-muted);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .drawer-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .drawer-action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.14s ease;
+      }
+
+      .drawer-action-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-light);
+      }
+
+      .drawer-action-btn:disabled {
+        opacity: 0.35;
+        pointer-events: none;
       }
 
       .right-col .card {
@@ -1266,45 +1741,322 @@
         border: 0;
         border-radius: 0;
         box-shadow: none;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       }
-
-      .mizi-grid {
-        width: min(72vw, 280px);
-        height: min(72vw, 280px);
-      }
-
-      .stroke-source-note { max-width: min(72vw, 280px); }
     }
 
-    @media (max-height: 500px) and (orientation: landscape) {
-      .site-header .brand-subtitle { display: none; }
+    /* =========================================================================
+       TIER 2A SPECIFIC: iPAD PORTRAIT (768px – 959px) -> RIGHT SLIDE-OVER PANEL
+       ========================================================================= */
+    @media (min-width: 768px) and (max-width: 959px) {
+      .main-container {
+        padding: 16px 18px 40px;
+        gap: 16px;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+
+      .right-col {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: auto;
+        width: min(440px, 86vw);
+        max-height: 100vh;
+        max-height: 100dvh;
+        z-index: 40;
+        transform: translateX(104%);
+        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        padding: 0;
+        gap: 0;
+        background: var(--bg-card);
+        border-left: 1px solid var(--border);
+        border-radius: 18px 0 0 18px;
+        box-shadow: -10px 0 36px rgba(15, 23, 42, 0.22);
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+
+      body.drawer-open .right-col {
+        transform: translateX(0);
+      }
+
+      .drawer-knob {
+        display: none;
+      }
+
+      .ipad-drawer-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        right: 18px;
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+        z-index: 32;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--primary);
+        background: var(--primary);
+        color: #FFFFFF;
+        font-size: 13.5px;
+        font-weight: 700;
+        box-shadow: var(--shadow-md);
+        transition: transform 0.16s ease, opacity 0.18s ease;
+      }
+
+      html[data-theme="dark"] .ipad-drawer-fab {
+        color: #0E1B18;
+      }
+
+      .ipad-drawer-fab:hover {
+        transform: translateY(-1px);
+      }
+
+      body.drawer-open .ipad-drawer-fab {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+      }
+    }
+
+    /* =========================================================================
+       TIER 1: PHONE (< 768px) -> SLIM HEADER + COLLAPSIBLE SETTINGS + BOTTOM SHEET
+       ========================================================================= */
+    @media (max-width: 767px) {
+      .header-inner {
+        padding: 8px 12px;
+        gap: 7px 8px;
+      }
+
+      .brand {
+        order: 1;
+        flex: 1 1 auto;
+      }
+
+      .header-right-utils {
+        order: 2;
+      }
+
+      .brand-seal {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        border-radius: 8px;
+      }
+
+      .brand-title {
+        font-size: 17px;
+      }
+
+      .brand-badge,
+      .brand-subtitle {
+        display: none;
+      }
+
+      .preset-segmented {
+        order: 3;
+        flex: 1 0 100%;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .preset-segmented .seg-btn {
+        flex: 1 0 auto;
+        text-align: center;
+        padding: 5px 8px;
+        font-size: 11.5px;
+      }
+
+      body.header-compact .preset-segmented {
+        display: none;
+      }
+
+      .main-container {
+        padding: 10px 10px 84px;
+        gap: 10px;
+      }
+
+      .card {
+        border-radius: 14px;
+      }
+
+      .card-body {
+        padding: 12px;
+      }
+
+      .input-card .card-body {
+        padding: 10px 12px 11px;
+      }
+
+      .input-top-row .helper-label {
+        display: none;
+      }
+
+      .input-top-row {
+        justify-content: flex-end;
+        margin-bottom: 6px;
+      }
+
+      .main-textarea {
+        min-height: 62px;
+        max-height: 92px;
+        padding: 9px 11px;
+        font-size: 16px;
+      }
+
+      .toolbar-row {
+        margin-top: 8px;
+        gap: 6px;
+      }
+
+      .toolbar-row .btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      /* Mobile Reader Controls: keep primary bar compact, tuck secondary settings */
+      .reader-controls {
+        padding: 9px 12px;
+        gap: 8px;
+      }
+
+      .reader-controls-main {
+        width: 100%;
+        flex-wrap: nowrap;
+      }
+
+      .reader-controls-main .segmented {
+        flex: 1;
+      }
+
+      .reader-controls-main .seg-btn {
+        flex: 1;
+        padding: 6px 6px;
+        font-size: 12px;
+      }
+
+      .reader-settings-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 9px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-card);
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .reader-settings-toggle.active {
+        background: var(--primary-light);
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .reader-secondary-controls {
+        display: none;
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border);
+        justify-content: space-between;
+      }
+
+      .reader-controls.settings-open .reader-secondary-controls {
+        display: flex;
+      }
+
+      .reader-tts-bar {
+        padding: 8px 12px;
+      }
+
+      .reader-tts-bar .btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .reader-body {
+        padding: 12px 12px 16px;
+        min-height: 180px;
+      }
+
+      .annotated-flow {
+        row-gap: 12px;
+        column-gap: 2px;
+      }
+
+      /* Phone Bottom Sheet */
+      .right-col {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        max-height: 88vh;
+        max-height: 88dvh;
+        transform: translateY(calc(100% - 58px));
+        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        padding: 0;
+        gap: 0;
+        background: var(--bg-card);
+        border-radius: 20px 20px 0 0;
+        box-shadow: var(--shadow-sheet);
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+
+      body.drawer-open .right-col {
+        transform: translateY(0);
+      }
+
+      .drawer-bar {
+        padding-top: 16px;
+        border-radius: 20px 20px 0 0;
+      }
+
+      .drawer-knob {
+        position: absolute;
+        top: 7px;
+        left: 50%;
+        width: 40px;
+        height: 4px;
+        margin-left: -20px;
+        border-radius: 999px;
+        background: var(--border-strong);
+      }
+
+      body:not(.drawer-open) .drawer-close-btn {
+        display: none;
+      }
+
+      .pron-val {
+        font-size: 17px;
+      }
+
+      .site-footer {
+        padding: 12px 12px 76px;
+      }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) and (max-width: 959px) {
+      .brand-subtitle, .brand-badge { display: none; }
       .header-inner { padding: 4px 10px; gap: 6px; }
       .brand-seal { width: 28px; height: 28px; font-size: 15px; }
       .brand-title { font-size: 16px; }
       .main-container { padding: 8px 12px 64px; gap: 8px; }
       .main-textarea { min-height: 40px; max-height: 48px; padding: 6px 10px; }
       .reader-hint { display: none; }
-      .right-col { max-height: 92vh; max-height: 92dvh; transform: translateY(calc(100% - 44px)); }
-    }
-
-    .drawer-backdrop { display: none; }
-
-    @media (max-width: 959px) {
-      .drawer-backdrop {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.35);
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-        z-index: 35;
-      }
-      body.drawer-open .drawer-backdrop {
-        opacity: 1;
-        pointer-events: auto;
-      }
+      .right-col { max-height: 92vh; max-height: 92dvh; }
     }
   </style>
 </head>
@@ -1327,25 +2079,26 @@
         </div>
       </div>
 
-      <div class="header-controls">
-        <!-- Audience Mode Switcher -->
-        <div class="segmented" role="group" aria-label="學習模式">
-          <button type="button" id="preset-hk" class="seg-btn active" onclick="applyPreset('hk')" data-i18n="presetHK">香港人學普通話</button>
-          <button type="button" id="preset-cn" class="seg-btn" onclick="applyPreset('cn')" data-i18n="presetCN">內地人學粵語</button>
-          <button type="button" id="preset-en" class="seg-btn" onclick="applyPreset('en')" data-i18n="presetEN">Foreigners</button>
-        </div>
+      <!-- Audience Mode Switcher -->
+      <div class="segmented preset-segmented" role="group" aria-label="學習模式">
+        <button type="button" id="preset-hk" class="seg-btn active" onclick="applyPreset('hk')" data-i18n="presetHK">香港人學普通話</button>
+        <button type="button" id="preset-cn" class="seg-btn" onclick="applyPreset('cn')" data-i18n="presetCN">內地人學粵語</button>
+        <button type="button" id="preset-en" class="seg-btn" onclick="applyPreset('en')" data-i18n="presetEN">Foreigners</button>
+      </div>
 
-        <!-- UI Language Switcher -->
+      <!-- UI Language & Theme Utilities -->
+      <div class="header-right-utils">
         <div class="segmented" role="group" aria-label="介面語言">
           <button type="button" id="lang-hk" class="seg-btn lang-btn active" onclick="setUILang('hk')">繁體</button>
           <button type="button" id="lang-cn" class="seg-btn lang-btn" onclick="setUILang('cn')">简体</button>
           <button type="button" id="lang-en" class="seg-btn lang-btn" onclick="setUILang('en')">EN</button>
         </div>
+        <button type="button" id="theme-toggle-btn" class="icon-btn" onclick="toggleTheme()" title="切換深色／淺色模式" aria-label="切換深色／淺色模式">🌙</button>
       </div>
     </div>
   </header>
 
-  <!-- ================= MAIN TWO-COLUMN WORKSPACE ================= -->
+  <!-- ================= MAIN WORKSPACE (PHONE · iPAD · DESKTOP) ================= -->
   <main class="main-container">
     <!-- LEFT COLUMN: INPUT + DUAL-PINYIN ANNOTATED READER -->
     <section class="left-col">
@@ -1365,16 +2118,16 @@
           <textarea
             id="main-textarea"
             class="main-textarea"
-            placeholder="請輸入或貼上中文..."
+            placeholder="請輸入或貼上中文，系統將即時標註普通話拼音與粵拼..."
             spellcheck="false"
           >歡迎使用拼音大師。無論是學習普通話拼音，還是練習粵語粵拼，都可以點擊任意漢字，聆聽標準的聲母、韻母拼讀與詞語釋義。</textarea>
 
           <div class="toolbar-row">
             <div class="btn-group">
-              <button type="button" class="btn btn-primary" onclick="convertScript('s')">
+              <button type="button" class="btn btn-sm btn-primary" onclick="convertScript('s')">
                 <span data-i18n="btnToSimp">繁轉簡 (CN)</span>
               </button>
-              <button type="button" class="btn btn-outline-primary" onclick="convertScript('t')">
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="convertScript('t')">
                 <span data-i18n="btnToTrad">簡轉繁 (HK)</span>
               </button>
             </div>
@@ -1383,19 +2136,23 @@
             </div>
           </div>
         </div>
-
       </div>
 
       <!-- Dual-Pinyin Annotated Reader Card -->
       <div class="card">
-        <div class="reader-controls">
-          <div class="segmented" role="group" aria-label="標音顯示模式">
-            <button type="button" id="mode-both" class="seg-btn active" onclick="setDisplayMode('both')" data-i18n="modeBoth">雙語並排</button>
-            <button type="button" id="mode-py" class="seg-btn" onclick="setDisplayMode('py')" data-i18n="modePy">僅普通話</button>
-            <button type="button" id="mode-jp" class="seg-btn" onclick="setDisplayMode('jp')" data-i18n="modeJp">僅粵拼</button>
+        <div class="reader-controls" id="reader-controls">
+          <div class="reader-controls-main">
+            <div class="segmented" role="group" aria-label="標音顯示模式">
+              <button type="button" id="mode-both" class="seg-btn active" onclick="setDisplayMode('both')" data-i18n="modeBoth">雙語並排</button>
+              <button type="button" id="mode-py" class="seg-btn" onclick="setDisplayMode('py')" data-i18n="modePy">僅普通話</button>
+              <button type="button" id="mode-jp" class="seg-btn" onclick="setDisplayMode('jp')" data-i18n="modeJp">僅粵拼</button>
+            </div>
+            <button type="button" id="btn-reader-settings" class="reader-settings-toggle" onclick="toggleReaderSettings()" aria-expanded="false">
+              <span>⚙️</span> <span data-i18n="btnSettings">設定</span>
+            </button>
           </div>
 
-          <div class="btn-group">
+          <div class="reader-secondary-controls">
             <label class="toggle-label">
               <input type="checkbox" id="toggle-tone-color" onchange="renderAnnotatedReader()" />
               <span data-i18n="lblToneColor">聲調配色</span>
@@ -1405,6 +2162,15 @@
               <button type="button" id="size-sm" class="seg-btn" onclick="setFontSize('sm')" data-i18n="sizeSm">小</button>
               <button type="button" id="size-md" class="seg-btn active" onclick="setFontSize('md')" data-i18n="sizeMd">中</button>
               <button type="button" id="size-lg" class="seg-btn" onclick="setFontSize('lg')" data-i18n="sizeLg">大</button>
+            </div>
+
+            <div class="tts-rate-group">
+              <label for="full-tts-rate" class="helper-label" data-i18n="lblReadSpeed">語速：</label>
+              <select id="full-tts-rate" class="select-input">
+                <option value="0.7">0.7x</option>
+                <option value="0.85" selected>0.85x</option>
+                <option value="1.0">1.0x</option>
+              </select>
             </div>
           </div>
         </div>
@@ -1422,86 +2188,77 @@
               <span>⏹</span> <span data-i18n="btnStop">停止</span>
             </button>
           </div>
-          <div class="btn-group">
-            <label for="full-tts-rate" class="helper-label" data-i18n="lblReadSpeed">語速：</label>
-            <select id="full-tts-rate" class="select-input">
-              <option value="0.7">0.7x</option>
-              <option value="0.85" selected>0.85x</option>
-              <option value="1.0">1.0x</option>
-            </select>
-          </div>
         </div>
 
         <div class="reader-body">
-          <p class="reader-hint">
-            <span>💡</span>
-            <span data-i18n="readerHint">點擊下方任意漢字，查看該字的繁簡筆順、雙語讀音、普通話拼讀與辭典釋義。</span>
-          </p>
+          <div class="reader-hint" id="reader-hint">
+            <div class="reader-hint-text">
+              <span>💡</span>
+              <span data-i18n="readerHint">點擊下方任意漢字，查看該字的繁簡筆順、雙語讀音、普通話拼讀與辭典釋義。</span>
+            </div>
+            <button type="button" class="reader-hint-close" onclick="dismissReaderHint()" aria-label="關閉提示">✕</button>
+          </div>
           <div id="annotated-output" class="annotated-flow size-md"></div>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: CHARACTER INSPECTOR, STROKE ORDER, PHONICS & DICTIONARY -->
+    <!-- RIGHT COLUMN: CHARACTER INSPECTOR, PRONUNCIATION HERO, PHONICS, STROKE ORDER & DICTIONARY -->
     <aside class="right-col" id="inspector-drawer">
-      <button type="button" class="drawer-handle" id="drawer-handle" onclick="toggleInspectorDrawer()" aria-expanded="false">
+      <!-- Unified Mobile Bottom-Sheet / iPad Slide-Over Header Bar -->
+      <div class="drawer-bar">
         <span class="drawer-knob" aria-hidden="true"></span>
-        <span data-i18n="drawerTitle">漢字詳解與辭典</span>
-      </button>
+        <button type="button" class="drawer-handle-trigger" id="drawer-handle" onclick="toggleInspectorDrawer()" aria-expanded="false">
+          <span class="drawer-char-badge" id="drawer-char-badge">拼</span>
+          <span class="drawer-summary-text">
+            <span class="drawer-summary-title" data-i18n="drawerTitle">漢字詳解與辭典</span>
+            <span class="drawer-summary-sub" id="drawer-summary-sub">pīn · ping3</span>
+          </span>
+        </button>
+        <div class="drawer-bar-actions">
+          <button type="button" class="drawer-action-btn" id="drawer-prev-btn" onclick="stepCharacter(-1)" title="上一個字" aria-label="上一個字">←</button>
+          <button type="button" class="drawer-action-btn" id="drawer-next-btn" onclick="stepCharacter(1)" title="下一個字" aria-label="下一個字">→</button>
+          <button type="button" class="drawer-action-btn drawer-close-btn" onclick="toggleInspectorDrawer(false)" title="關閉" aria-label="關閉">✕</button>
+        </div>
+      </div>
+
       <div class="card">
+        <!-- Desktop / iPad Landscape Card Header Bar -->
         <div class="card-header-bar">
           <div class="card-header-title">
             <span data-i18n="inspectorTitle">漢字詳解與辭典</span>
+            <span id="inspector-unicode" class="unicode-tag">U+62FC</span>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" class="header-step-btn" id="desktop-prev-btn" onclick="stepCharacter(-1)" title="上一個字 (←)" aria-label="上一個字">←</button>
+            <button type="button" class="header-step-btn" id="desktop-next-btn" onclick="stepCharacter(1)" title="下一個字 (→)" aria-label="下一個字">→</button>
           </div>
         </div>
 
         <div class="card-body">
-          <!-- Top Character Stroke Order (米字格) & Metadata -->
-          <div class="inspector-top">
-            <div class="stroke-col">
-              <div class="stroke-script-tabs" role="group" aria-label="繁簡筆順切換">
-                <button type="button" id="stroke-tab-trad" class="stroke-tab-btn active" onclick="switchStrokeScript('trad')" data-i18n="strokeTrad">繁體筆順</button>
-                <button type="button" id="stroke-tab-simp" class="stroke-tab-btn" onclick="switchStrokeScript('simp')" data-i18n="strokeSimp">簡體筆順</button>
-              </div>
-              <div id="stroke-writer-box" class="mizi-grid" aria-label="米字格筆順顯示區">
-                <span id="insp-char-display" class="stroke-fallback-glyph">拼</span>
-              </div>
-              <div id="stroke-missing-note" class="stroke-missing-note hidden" data-i18n="strokeMissing">此字暫無筆順</div>
-              <p class="stroke-source-note" data-i18n="strokeSourceNote">開源筆順，並非教育局字形表</p>
-              <div class="stroke-actions">
-                <button type="button" class="stroke-action-btn primary" onclick="animateStrokes()" data-i18n="btnAnimate">▶ 筆順</button>
-                <button type="button" class="stroke-action-btn" onclick="startStrokeQuiz()" data-i18n="btnQuiz">✍️ 練習</button>
-                <button type="button" class="stroke-action-btn" onclick="resetStrokeWriter()" title="重置">↺</button>
-              </div>
-              <div id="stroke-quiz-hint" class="stroke-quiz-hint"></div>
-            </div>
-
-            <div class="meta-col">
-              <div class="meta-grid">
-                <div class="meta-box">
-                  <span class="meta-lbl" data-i18n="metaRadical">部首</span>
-                  <span id="insp-radical" class="meta-val meta-val-serif">手</span>
-                </div>
-                <div class="meta-box">
-                  <span class="meta-lbl" data-i18n="metaStrokes">總筆畫</span>
-                  <span id="insp-strokes" class="meta-val">9 畫</span>
-                </div>
-                <div class="meta-box meta-box-wide">
-                  <div>
-                    <span class="meta-lbl" data-i18n="metaTrad">繁體</span>
-                    <span id="insp-trad" class="meta-val meta-val-serif">拼</span>
-                  </div>
-                  <span style="color: var(--ink-faint); font-size: 16px;">⇄</span>
-                  <div>
-                    <span class="meta-lbl" data-i18n="metaSimp">簡體</span>
-                    <span id="insp-simp" class="meta-val meta-val-serif">拼</span>
-                  </div>
-                </div>
-              </div>
+          <!-- Character Summary Hero -->
+          <div class="insp-hero">
+            <button type="button" id="insp-hero-char" class="insp-hero-glyph" onclick="speakSingleChar('zh-CN')" title="朗讀普通話">拼</button>
+            <div class="insp-hero-meta">
+              <span class="meta-chip">
+                <span class="meta-lbl" data-i18n="metaRadical">部首</span>
+                <span id="insp-radical" class="meta-val meta-val-serif">手</span>
+              </span>
+              <span class="meta-chip">
+                <span class="meta-lbl" data-i18n="metaStrokes">總筆畫</span>
+                <span id="insp-strokes" class="meta-val">9 畫</span>
+              </span>
+              <span class="meta-chip">
+                <span class="meta-lbl" data-i18n="metaTrad">繁體</span>
+                <span id="insp-trad" class="meta-val meta-val-serif">拼</span>
+                <span style="color: var(--ink-faint);">⇄</span>
+                <span class="meta-lbl" data-i18n="metaSimp">簡體</span>
+                <span id="insp-simp" class="meta-val meta-val-serif">拼</span>
+              </span>
             </div>
           </div>
 
-          <!-- Dual Pinyin & Single-Word Audio Cards -->
+          <!-- Dual Pinyin & Single-Word Audio Cards (Always Up Front) -->
           <div class="pron-grid">
             <div class="pron-card pron-card-py">
               <div>
@@ -1524,77 +2281,132 @@
             </div>
           </div>
 
-          <!-- Mandarin Phonics Blending Panel (聲母 → 0.5秒 → 韻母 → 0.5秒 → 讀字) -->
-          <div class="phonics-panel">
-            <div class="phonics-header">
-              <div class="phonics-title">
-                <span>🗣️</span>
-                <span data-i18n="phonicsTitle">普通話拼讀（聲母 → 韻母 → 讀字）</span>
-                <span id="phonics-source-badge" class="audio-source-badge">🎙️ 真人錄音</span>
-              </div>
-              <div class="btn-group">
-                <button type="button" class="btn btn-sm btn-primary" onclick="playPhonicsBlend()">
-                  <span>▶</span> <span data-i18n="btnPhonicsPlay">拼讀</span>
-                </button>
-                <button type="button" class="btn btn-sm" onclick="stopPhonicsSequence()">
-                  <span>⏹</span> <span data-i18n="btnStop">停止</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 3-Step Progressive Visual Stage -->
-            <div class="phonics-steps">
-              <button type="button" id="step-card-initial" class="step-card step-initial" onclick="playPhonicsPart('initial')">
-                <span class="step-num" data-i18n="step1Lbl">1. 聲母</span>
-                <span id="phonics-val-initial" class="step-val">p</span>
-              </button>
-              <button type="button" id="step-card-final" class="step-card step-final" onclick="playPhonicsPart('final')">
-                <span class="step-num" data-i18n="step2Lbl">2. 韻母</span>
-                <span id="phonics-val-final" class="step-val">īn</span>
-              </button>
-              <button type="button" id="step-card-char" class="step-card step-char" onclick="playPhonicsPart('char')">
-                <span class="step-num" data-i18n="step3Lbl">3. 整字</span>
-                <span id="phonics-val-char" class="step-val">拼</span>
-                <span id="phonics-val-char-py" class="step-sub">pīn</span>
-              </button>
-            </div>
-
-            <!-- Playback Speed Control Slider -->
-            <div class="rate-row">
-              <label for="phonics-rate-slider" style="font-weight: 600; color: var(--ink-muted);" data-i18n="phonicsRateLabel">
-                🎚️ 拼讀語速
-              </label>
-              <div class="rate-controls">
-                <span style="font-size: 11px; color: var(--ink-faint);" data-i18n="rateSlower">較慢</span>
-                <input
-                  id="phonics-rate-slider"
-                  class="rate-slider"
-                  type="range"
-                  min="0.65"
-                  max="1.10"
-                  step="0.05"
-                  value="0.90"
-                  oninput="updatePhonicsRateLabel()"
-                />
-                <span id="phonics-rate-val" class="rate-badge">0.90x</span>
-              </div>
-            </div>
+          <!-- Inspector Section Tabs -->
+          <div class="insp-tabs-bar" role="tablist" aria-label="漢字詳解分頁">
+            <button type="button" role="tab" id="insp-tab-phonics" class="insp-tab-btn active" onclick="setInspectorTab('phonics')">
+              <span>🗣️</span> <span data-i18n="tabPhonics">拼讀</span>
+            </button>
+            <button type="button" role="tab" id="insp-tab-stroke" class="insp-tab-btn" onclick="setInspectorTab('stroke')">
+              <span>✍️</span> <span data-i18n="tabStroke">筆順</span>
+            </button>
+            <button type="button" role="tab" id="insp-tab-dict" class="insp-tab-btn" onclick="setInspectorTab('dict')">
+              <span>📖</span> <span data-i18n="tabDict">辭典</span>
+            </button>
+            <button type="button" role="tab" id="insp-tab-all" class="insp-tab-btn" onclick="setInspectorTab('all')">
+              <span data-i18n="tabAll">全部</span>
+            </button>
           </div>
 
-          <hr class="divider" />
+          <div id="insp-sections-wrap">
+            <!-- Panel 1: Mandarin Phonics Blending -->
+            <div id="insp-panel-phonics" class="insp-tab-panel">
+              <div class="phonics-panel">
+                <div class="phonics-header">
+                  <div class="phonics-title">
+                    <span>🗣️</span>
+                    <span data-i18n="phonicsTitle">普通話拼讀（聲母 → 韻母 → 讀字）</span>
+                    <span id="phonics-source-badge" class="audio-source-badge">🎙️ 真人錄音</span>
+                  </div>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="playPhonicsBlend()">
+                      <span>▶</span> <span data-i18n="btnPhonicsPlay">拼讀</span>
+                    </button>
+                    <button type="button" class="btn btn-sm" onclick="stopPhonicsSequence()">
+                      <span>⏹</span> <span data-i18n="btnStop">停止</span>
+                    </button>
+                  </div>
+                </div>
 
-          <!-- Dictionary & Canto-Mando Comparison -->
-          <div>
-            <h2 class="section-heading">
-              <span>📖</span>
-              <span data-i18n="dictTitle">辭典釋義與粵普對照</span>
-            </h2>
-            <div id="insp-dict-content"></div>
+                <!-- 3-Step Progressive Visual Stage -->
+                <div class="phonics-steps">
+                  <button type="button" id="step-card-initial" class="step-card step-initial" onclick="playPhonicsPart('initial')">
+                    <span class="step-num" data-i18n="step1Lbl">1. 聲母</span>
+                    <span id="phonics-val-initial" class="step-val">p</span>
+                  </button>
+                  <button type="button" id="step-card-final" class="step-card step-final" onclick="playPhonicsPart('final')">
+                    <span class="step-num" data-i18n="step2Lbl">2. 韻母</span>
+                    <span id="phonics-val-final" class="step-val">īn</span>
+                  </button>
+                  <button type="button" id="step-card-char" class="step-card step-char" onclick="playPhonicsPart('char')">
+                    <span class="step-num" data-i18n="step3Lbl">3. 整字</span>
+                    <span id="phonics-val-char" class="step-val">拼</span>
+                    <span id="phonics-val-char-py" class="step-sub">pīn</span>
+                  </button>
+                </div>
+
+                <!-- Playback Speed Control Slider -->
+                <div class="rate-row">
+                  <label for="phonics-rate-slider" style="font-weight: 600; color: var(--ink-muted);" data-i18n="phonicsRateLabel">
+                    🎚️ 拼讀語速
+                  </label>
+                  <div class="rate-controls">
+                    <span style="font-size: 11px; color: var(--ink-faint);" data-i18n="rateSlower">較慢</span>
+                    <input
+                      id="phonics-rate-slider"
+                      class="rate-slider"
+                      type="range"
+                      min="0.65"
+                      max="1.10"
+                      step="0.05"
+                      value="0.90"
+                      oninput="updatePhonicsRateLabel()"
+                    />
+                    <span id="phonics-rate-val" class="rate-badge">0.90x</span>
+                  </div>
+                </div>
+                <div id="phonics-status" class="phonics-status"></div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Traditional / Simplified Stroke Order (米字格) -->
+            <div id="insp-panel-stroke" class="insp-tab-panel panel-hidden">
+              <div class="stroke-stage">
+                <div class="stroke-script-tabs" role="group" aria-label="繁簡筆順切換">
+                  <button type="button" id="stroke-tab-trad" class="stroke-tab-btn active" onclick="switchStrokeScript('trad')" data-i18n="strokeTrad">繁體筆順</button>
+                  <button type="button" id="stroke-tab-simp" class="stroke-tab-btn" onclick="switchStrokeScript('simp')" data-i18n="strokeSimp">簡體筆順</button>
+                </div>
+                <div id="stroke-writer-box" class="mizi-grid" aria-label="米字格筆順顯示區">
+                  <span id="insp-char-display" class="stroke-fallback-glyph">拼</span>
+                </div>
+                <div id="stroke-missing-note" class="stroke-missing-note hidden" data-i18n="strokeMissing">此字暫無筆順</div>
+                <div class="stroke-actions">
+                  <button type="button" class="stroke-action-btn primary" onclick="animateStrokes()" data-i18n="btnAnimate">▶ 筆順</button>
+                  <button type="button" class="stroke-action-btn" onclick="startStrokeQuiz()" data-i18n="btnQuiz">✍️ 練習</button>
+                  <button type="button" class="stroke-action-btn" onclick="resetStrokeWriter()" title="重置">↺</button>
+                </div>
+                <div id="stroke-quiz-hint" class="stroke-quiz-hint"></div>
+                <p class="stroke-source-note" data-i18n="strokeSourceNote">開源筆順，並非教育局字形表</p>
+              </div>
+            </div>
+
+            <!-- Panel 3: Dictionary & Canto-Mando Comparison -->
+            <div id="insp-panel-dict" class="insp-tab-panel panel-hidden">
+              <div class="dict-header-row">
+                <h2 class="section-heading">
+                  <span>📖</span>
+                  <span data-i18n="dictTitle">辭典釋義與粵普對照</span>
+                </h2>
+                <div class="dict-filter-pills" role="group" aria-label="辭典來源篩選">
+                  <button type="button" id="dict-filter-all" class="dict-filter-btn active" onclick="setDictFilter('all')" data-i18n="dictFilterAll">全部</button>
+                  <button type="button" id="dict-filter-moe" class="dict-filter-btn" onclick="setDictFilter('moe')" data-i18n="dictFilterMoe">萌典</button>
+                  <button type="button" id="dict-filter-canto" class="dict-filter-btn" onclick="setDictFilter('canto')" data-i18n="dictFilterCanto">粵語</button>
+                  <button type="button" id="dict-filter-cedict" class="dict-filter-btn" onclick="setDictFilter('cedict')" data-i18n="dictFilterCedict">漢英</button>
+                </div>
+              </div>
+              <div id="insp-dict-content" data-filter="all"></div>
+            </div>
           </div>
         </div>
       </div>
     </aside>
   </main>
+
+  <!-- iPad Portrait Floating Reopen Pill (visible 768px–959px when slide-over is closed) -->
+  <button type="button" id="ipad-drawer-fab" class="ipad-drawer-fab" onclick="toggleInspectorDrawer(true)">
+    <span id="ipad-fab-char" style="font-family: var(--font-serif); font-size: 17px;">拼</span>
+    <span data-i18n="drawerTitle">漢字詳解與辭典</span>
+    <span>‹</span>
+  </button>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -1688,7 +2500,16 @@
           ccCedictMissing: 'CC-CEDICT 未收錄此字的精確詞目。',
           ccCedictLicense: 'CC BY-SA 4.0 · MDBG',
           inspectorEmpty: '請點選一個漢字，查看筆順、讀音與辭典。',
-          pageTitle: '拼音大師 — 粵普雙語拼音與筆順學習工具'
+          pageTitle: '拼音大師 — 粵普雙語拼音與筆順學習工具',
+          btnSettings: '設定',
+          tabPhonics: '拼讀',
+          tabStroke: '筆順',
+          tabDict: '辭典',
+          tabAll: '全部',
+          dictFilterAll: '全部',
+          dictFilterMoe: '萌典',
+          dictFilterCanto: '粵語',
+          dictFilterCedict: '漢英'
 
         },
         cn: {
@@ -1764,7 +2585,16 @@
           ccCedictMissing: 'CC-CEDICT 未收录此字的精确词目。',
           ccCedictLicense: 'CC BY-SA 4.0 · MDBG',
           inspectorEmpty: '请点选一个汉字，查看笔顺、读音与辞典。',
-          pageTitle: '拼音大师 — 粤普双语拼音与笔顺学习工具'
+          pageTitle: '拼音大师 — 粤普双语拼音与笔顺学习工具',
+          btnSettings: '设置',
+          tabPhonics: '拼读',
+          tabStroke: '笔顺',
+          tabDict: '辞典',
+          tabAll: '全部',
+          dictFilterAll: '全部',
+          dictFilterMoe: '萌典',
+          dictFilterCanto: '粤语',
+          dictFilterCedict: '汉英'
 
         },
         en: {
@@ -1840,7 +2670,16 @@
           ccCedictMissing: 'CC-CEDICT has no exact entry for this character.',
           ccCedictLicense: 'CC BY-SA 4.0 · MDBG',
           inspectorEmpty: 'Tap a character to see strokes, pronunciation and dictionary entries.',
-          pageTitle: 'Pinyin Master — Mandarin & Cantonese Phonics'
+          pageTitle: 'Pinyin Master — Mandarin & Cantonese Phonics',
+          btnSettings: 'Settings',
+          tabPhonics: 'Phonics',
+          tabStroke: 'Strokes',
+          tabDict: 'Dictionary',
+          tabAll: 'All',
+          dictFilterAll: 'All',
+          dictFilterMoe: 'Moedict',
+          dictFilterCanto: 'Canto',
+          dictFilterCedict: 'CEDICT'
 
         }
       };
@@ -1975,6 +2814,8 @@
       let ccCedictIndex = null;
       let ccCedictLoadPromise = null;
       let inputFolded = false;
+      let inspectorTabMode = 'phonics';
+      let dictFilterMode = 'all';
 
       // Contextual reading of the character currently being inspected
       let selectedCharIndex = -1;
@@ -3107,10 +3948,14 @@
       }
 
       function getStrokeGridSize() {
-        if (window.innerWidth < 960) {
-          return Math.max(200, Math.min(280, Math.floor((window.innerWidth || 390) * 0.72)));
+        const w = window.innerWidth || 390;
+        if (w < 768) {
+          return Math.max(180, Math.min(240, Math.floor(w * 0.62)));
         }
-        return 132;
+        if (w < 960) {
+          return 200;
+        }
+        return inspectorTabMode === 'stroke' ? 184 : 156;
       }
 
       function renderStrokeWriter() {
@@ -3136,6 +3981,7 @@
           return;
         }
 
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         try {
           hanziWriterInstance = window.HanziWriter.create(box, targetChar, {
             width: size,
@@ -3144,10 +3990,10 @@
             showOutline: true,
             strokeAnimationSpeed: 1.1,
             delayBetweenStrokes: 260,
-            strokeColor: '#1E293B',
-            radicalColor: '#1B5E52',
-            outlineColor: '#D6CFC2',
-            drawingColor: '#B91C1C',
+            strokeColor: isDark ? '#EDF2F0' : '#1C252C',
+            radicalColor: isDark ? '#3EB8A0' : '#1B5E52',
+            outlineColor: isDark ? '#46525A' : '#D6CFC2',
+            drawingColor: isDark ? '#F87171' : '#B91C1C',
             drawingWidth: 16,
             onLoadCharDataError: () => {
               box.innerHTML = `<span class="stroke-fallback-glyph">${targetChar}</span>`;
@@ -3889,43 +4735,48 @@
           (cedictPayload.contextWords && cedictPayload.contextWords.length)
         );
 
+        const moeParts = [];
         if (moeLoading) {
-          parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('moeLoading', '正在查詢萌典（台灣國語辭典）…')) + '</div>');
+          moeParts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('moeLoading', '正在查詢萌典（台灣國語辭典）…')) + '</div>');
         }
 
         if (moeUseful) {
-          parts.push('<div class="dict-source">' + escapeHtml(uiText('moeSource', '萌典 · 台灣國語辭典（非粵語辭典）')) + '</div>');
-          parts.push(`<div class="dict-box">${renderMoedictHeteronyms(moeData)}</div>`);
+          moeParts.push('<div class="dict-source">' + escapeHtml(uiText('moeSource', '萌典 · 台灣國語辭典（非粵語辭典）')) + '</div>');
+          moeParts.push(`<div class="dict-box">${renderMoedictHeteronyms(moeData)}</div>`);
         } else if (moeResult && moeResult.notFound) {
-          parts.push(
+          moeParts.push(
             '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
             '萌典（台灣國語辭典）未收錄「' + escapeHtml(moeResult.queryChar || ch) +
             '」。萌典不是粵語辭典；若此為粵語口語字，請見下方粵語詞典或備援，沒有則不作粵語釋義。</span></div></div>'
           );
         } else if (moeResult && moeResult.ok && moeData && !moeUseful) {
           const rawDef = ((((moeData.heteronyms || [])[0] || {}).definitions || [])[0] || {}).def || '';
-          parts.push(
+          moeParts.push(
             '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
             '萌典（台灣國語辭典）對「' + escapeHtml(moeData.title || ch) +
             '」僅有簡略記載' + (rawDef ? '：' + escapeHtml(rawDef) : '。') +
             '此非粵語辭典，以下不視為粵語釋義。</span></div></div>'
           );
         } else if (moeResult && moeResult.error && !moeLoading) {
-          parts.push(
+          moeParts.push(
             '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
             '萌典暫時無法連線，已改用內建備援（若有）。</span></div></div>'
           );
         }
+        if (moeParts.length) {
+          parts.push('<div class="dict-section-block" data-source="moe">' + moeParts.join('') + '</div>');
+        }
 
-        parts.push(renderCedictColumn(cedictPayload, cedictLoading));
+        parts.push('<div class="dict-section-block" data-source="cedict">' + renderCedictColumn(cedictPayload, cedictLoading) + '</div>');
 
-        parts.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoTitle', 'CC-Canto · 粵英詞典')) + '</div>');
-        parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCantoLicense', 'CC BY-SA 3.0 · © 2015-17 Pleco Inc.')) +
+        const cantoParts = [];
+        cantoParts.push('<div class="dict-source">' + escapeHtml(uiText('ccCantoTitle', 'CC-Canto · 粵英詞典')) + '</div>');
+        cantoParts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCantoLicense', 'CC BY-SA 3.0 · © 2015-17 Pleco Inc.')) +
           ' · <a href="https://cantonese.org/" target="_blank" rel="noopener noreferrer">cantonese.org</a></div>');
         if (cantoLoading) {
-          parts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCantoLoading', '正在載入 CC-Canto 粵語詞典…')) + '</div>');
+          cantoParts.push('<div class="dict-fallback-note">' + escapeHtml(uiText('ccCantoLoading', '正在載入 CC-Canto 粵語詞典…')) + '</div>');
         } else if (cantoPayload && cantoPayload.error) {
-          parts.push(
+          cantoParts.push(
             '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-note">說明</span><span>' +
             escapeHtml(uiText('ccCantoFail', '粵語詞典（CC-Canto）載入失敗。標音、萌典與內建備援仍可使用。')) +
             '</span></div></div>'
@@ -3960,8 +4811,9 @@
               '</span></div></div>'
             );
           }
-          parts.push(blocks.join(''));
+          cantoParts.push(blocks.join(''));
         }
+        parts.push('<div class="dict-section-block" data-source="canto">' + cantoParts.join('') + '</div>');
 
         if (entry) {
           const pills = (entry.ex || []).map((w) => {
@@ -3969,6 +4821,7 @@
             return `<span class="example-pill${isCanto ? ' canto' : ''}">${escapeHtml(w)}</span>`;
           }).join('');
           parts.push(
+            '<div class="dict-section-block" data-source="builtin">' +
             '<div class="dict-source">內建備援 · 粵語口語／粵普對照</div>' +
             '<div class="dict-box">' +
             `<div class="dict-row"><span class="dict-tag tag-en">EN</span><span>${escapeHtml(entry.en)}</span></div>` +
@@ -3978,12 +4831,15 @@
             '<div class="examples-wrap">' +
             '<span style="font-size: 12px; color: var(--ink-faint); font-weight: 600;">常用配詞：</span>' +
             pills +
+            '</div>' +
             '</div>'
           );
         } else if (!moeLoading && !cantoLoading && !cedictLoading && !moeUseful && !cantoHasContent && !cedictHasContent) {
           parts.push(
+            '<div class="dict-section-block" data-source="builtin">' +
             '<div class="dict-box"><div class="dict-row"><span class="dict-tag tag-zh">說明</span><span>' +
-            '暫無內建粵語口語備援。已提供繁簡對照、筆順與普通話拼讀；請勿將萌典結果視為粵語釋義。</span></div></div>'
+            '暫無內建粵語口語備援。已提供繁簡對照、筆順與普通話拼讀；請勿將萌典結果視為粵語釋義。</span></div></div>' +
+            '</div>'
           );
         }
 
@@ -4015,12 +4871,17 @@
         const simp = entry ? entry.simp : toSimplified(ch);
 
         setText('inspector-unicode', 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
+        setText('insp-hero-char', ch);
+        setText('drawer-char-badge', ch);
+        setText('drawer-summary-sub', py + ' · ' + jp);
+        setText('ipad-fab-char', ch);
         setText('insp-trad', trad);
         setText('insp-simp', simp);
         setText('insp-pinyin', py);
         setText('insp-jyutping', jp);
         setText('insp-radical', entry ? entry.radical : '—');
         setText('insp-strokes', entry ? formatStrokeCount(entry.strokes) : '—');
+        updateStepButtons();
 
         renderStrokeWriter();
 
@@ -4196,6 +5057,10 @@
         selectedPinyin = '';
         selectedJyutping = '';
         setText('inspector-unicode', '');
+        setText('insp-hero-char', '—');
+        setText('drawer-char-badge', '拼');
+        setText('drawer-summary-sub', '—');
+        setText('ipad-fab-char', '拼');
         setText('insp-trad', '—');
         setText('insp-simp', '—');
         setText('insp-pinyin', '—');
@@ -4215,6 +5080,7 @@
         setStrokeMissing(false);
         hanziWriterInstance = null;
         document.querySelectorAll('#annotated-output .char-btn').forEach((b) => b.classList.remove('selected'));
+        updateStepButtons();
       }
 
       function toggleInputFold() {
@@ -4236,6 +5102,133 @@
         document.body.classList.toggle('drawer-open', open);
         const handle = document.getElementById('drawer-handle');
         if (handle) handle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && selectedChar && (inspectorTabMode === 'stroke' || inspectorTabMode === 'all')) {
+          renderStrokeWriter();
+        }
+      }
+
+      function setInspectorTab(tab) {
+        inspectorTabMode = tab;
+        const tabs = ['phonics', 'stroke', 'dict', 'all'];
+        tabs.forEach((t) => {
+          const btn = document.getElementById('insp-tab-' + t);
+          if (btn) {
+            btn.classList.toggle('active', t === tab);
+            btn.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          }
+        });
+        const wrap = document.getElementById('insp-sections-wrap');
+        if (wrap) wrap.classList.toggle('insp-sections-all', tab === 'all');
+        ['phonics', 'stroke', 'dict'].forEach((p) => {
+          const panel = document.getElementById('insp-panel-' + p);
+          if (panel) panel.classList.toggle('panel-hidden', tab !== 'all' && tab !== p);
+        });
+        if ((tab === 'stroke' || tab === 'all') && selectedChar) {
+          renderStrokeWriter();
+        }
+      }
+
+      function setDictFilter(filter) {
+        dictFilterMode = filter;
+        ['all', 'moe', 'canto', 'cedict'].forEach((f) => {
+          const btn = document.getElementById('dict-filter-' + f);
+          if (btn) btn.classList.toggle('active', f === filter);
+        });
+        const dictEl = document.getElementById('insp-dict-content');
+        if (dictEl) dictEl.setAttribute('data-filter', filter);
+      }
+
+      function getReaderCharButtons() {
+        return Array.from(document.querySelectorAll('#annotated-output .char-btn'));
+      }
+
+      function updateStepButtons() {
+        const btns = getReaderCharButtons();
+        let pos = btns.findIndex((b) => String(selectedCharIndex) === b.dataset.index);
+        if (pos < 0 && selectedChar) {
+          pos = btns.findIndex((b) => b.dataset.char === selectedChar);
+        }
+        const canPrev = pos > 0;
+        const canNext = pos >= 0 && pos < btns.length - 1;
+        ['drawer-prev-btn', 'desktop-prev-btn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !canPrev;
+        });
+        ['drawer-next-btn', 'desktop-next-btn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !canNext;
+        });
+      }
+
+      function stepCharacter(delta) {
+        const btns = getReaderCharButtons();
+        if (!btns.length) return;
+        let pos = btns.findIndex((b) => String(selectedCharIndex) === b.dataset.index);
+        if (pos < 0) pos = btns.findIndex((b) => b.dataset.char === selectedChar);
+        const nextPos = pos < 0 ? 0 : Math.max(0, Math.min(btns.length - 1, pos + delta));
+        const target = btns[nextPos];
+        if (!target) return;
+        const idx = parseInt(target.dataset.index, 10);
+        const keepDrawer = document.body.classList.contains('drawer-open');
+        const ta = document.getElementById('main-textarea');
+        const text = ta ? ta.value : '';
+        const pyList = annotateMandarinPinyinForText(text);
+        const jpList = annotateJyutpingForText(text);
+        inspectCharacter(target.dataset.char, {
+          py: pyList[idx],
+          jp: jpList[idx],
+          index: idx,
+          openDrawer: keepDrawer
+        });
+        try {
+          target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } catch (e) {}
+      }
+
+      function toggleReaderSettings() {
+        const bar = document.getElementById('reader-controls');
+        const btn = document.getElementById('btn-reader-settings');
+        if (!bar) return;
+        const open = !bar.classList.contains('settings-open');
+        bar.classList.toggle('settings-open', open);
+        if (btn) {
+          btn.classList.toggle('active', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+      }
+
+      function dismissReaderHint() {
+        const hint = document.getElementById('reader-hint');
+        if (hint) hint.classList.add('hidden');
+      }
+
+      function applyTheme(theme) {
+        const mode = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', mode);
+        const btn = document.getElementById('theme-toggle-btn');
+        if (btn) {
+          btn.textContent = mode === 'dark' ? '☀️' : '🌙';
+          btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+        }
+        try { localStorage.setItem('pm-theme', mode); } catch (e) {}
+        if (selectedChar) renderStrokeWriter();
+      }
+
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem('pm-theme'); } catch (e) {}
+        if (saved === 'dark' || saved === 'light') {
+          applyTheme(saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          applyTheme('dark');
+        } else {
+          applyTheme('light');
+        }
       }
 
       function syncMobileChrome() {
@@ -4271,8 +5264,16 @@
       window.resetStrokeWriter = resetStrokeWriter;
       window.toggleInputFold = toggleInputFold;
       window.toggleInspectorDrawer = toggleInspectorDrawer;
+      window.setInspectorTab = setInspectorTab;
+      window.setDictFilter = setDictFilter;
+      window.stepCharacter = stepCharacter;
+      window.toggleReaderSettings = toggleReaderSettings;
+      window.dismissReaderHint = dismissReaderHint;
+      window.toggleTheme = toggleTheme;
 
       function init() {
+        initTheme();
+
         const textarea = document.getElementById('main-textarea');
         if (textarea) {
           textarea.addEventListener('compositionstart', () => {
@@ -4289,17 +5290,32 @@
           });
         }
 
-        const mainEl = document.querySelector('.site-main');
-        if (mainEl) {
-          mainEl.addEventListener('scroll', () => {
-            document.body.classList.toggle('header-compact', mainEl.scrollTop > 24);
-          }, { passive: true });
-        }
+        window.addEventListener('scroll', () => {
+          document.body.classList.toggle('header-compact', window.scrollY > 36);
+        }, { passive: true });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) {
+            toggleInspectorDrawer(false);
+            return;
+          }
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+          if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepCharacter(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepCharacter(1);
+          }
+        });
 
         window.addEventListener('resize', () => {
           if (selectedChar) renderStrokeWriter();
         });
 
+        setInspectorTab(window.innerWidth >= 1180 ? 'all' : 'phonics');
+        setDictFilter('all');
         updatePhonicsRateLabel();
         updateInputFoldButton();
         if ('speechSynthesis' in window) {
